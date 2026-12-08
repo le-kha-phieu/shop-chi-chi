@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tiệm Nhỏ Chi Chi — Đồ Xinh Chọn Lọc & Đặt Hàng Nhanh</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Quicksand', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FDF8F2',
+            cardbg: '#FFFDF9',
+            latte: '#EADBC8',
+            apricot: '#F28444',
+            apricotHover: '#DF6D2D',
+            apricotSoft: '#FDECE2',
+            cocoa: '#4A3525',
+            cocoaMuted: '#8C7260',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FDF8F2;
+      color: #4A3525;
+      font-family: 'Nunito', sans-serif;
+      transition: background 0.8s ease;
+    }
+    body.season-spring {
+      background: linear-gradient(160deg, #FFF7F5 0%, #FDF2EE 48%, #FBF5EB 100%);
+    }
+    body.season-summer {
+      background: linear-gradient(160deg, #FFFDF4 0%, #FDF6E6 50%, #FCEBD9 100%);
+    }
+    body.season-autumn {
+      background: linear-gradient(160deg, #FDF6EE 0%, #FAECE0 50%, #F5E2D0 100%);
+    }
+    body.season-winter {
+      background: linear-gradient(160deg, #F6F9FC 0%, #F2F5F8 50%, #F8F3ED 100%);
+    }
+    #seasonCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 80;
+    }
+    .cute-card {
+      background: rgba(255, 253, 249, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid #EADBC8;
+      border-radius: 26px;
+      box-shadow: 0 10px 28px -12px rgba(74, 53, 37, 0.13);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.2s ease;
+    }
+    .cute-card:hover {
+      transform: translateY(-6px);
+      border-color: #F28444;
+      box-shadow: 0 20px 36px -14px rgba(242, 132, 68, 0.26);
+    }
+    .pill-btn {
+      border-radius: 9999px;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .pill-btn:hover { transform: translateY(-1.5px); }
+    .pill-btn:active { transform: scale(0.96); }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #DFCBB5; border-radius: 9999px; }
+
+    /* Animated Thank-You Animal Mascot */
+    @keyframes mascotPopIn {
+      0% { transform: scale(0.4) translateY(20px) rotate(-8deg); opacity: 0; }
+      65% { transform: scale(1.08) translateY(-6px) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+    }
+    @keyframes mascotBounce {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+    @keyframes bubblePop {
+      0% { transform: scale(0.85) translateY(6px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .mascot-pop-in {
+      animation: mascotPopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .mascot-idle {
+      animation: mascotBounce 1.8s ease-in-out infinite;
+    }
+    .speech-bubble-anim {
+      animation: bubblePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .speech-bubble-tail {
+      position: relative;
+    }
+    .speech-bubble-tail::after {
+      content: '';
+      position: absolute;
+      bottom: -9px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: #FFFDF9;
+      border-right: 2px solid #F28444;
+      border-bottom: 2px solid #F28444;
+    }
+
+    /* Bé Cún Shiba kéo thả được */
+    #pet-track {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      overflow: hidden;
+    }
+    #shiba-actor {
+      position: fixed;
+      left: 24px;
+      top: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      will-change: left, top;
+      z-index: 41;
+    }
+    #shiba-actor.is-dragging {
+      cursor: grabbing;
+      z-index: 60;
+      filter: drop-shadow(0 12px 14px rgba(74, 53, 37, 0.22));
+    }
+    .shiba-sprite {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      overflow: visible;
+    }
+    .shiba-sprite.face-left { transform: scaleX(-1); }
+    .shiba-sprite.is-held { animation: shibaDangle 0.45s ease-in-out infinite alternate; }
+    @keyframes shibaDangle {
+      0% { transform: rotate(-7deg) scale(1.06); }
+      100% { transform: rotate(7deg) scale(1.06); }
+    }
+    .shiba-sprite.face-left.is-held { animation: shibaDangleLeft 0.45s ease-in-out infinite alternate; }
+    @keyframes shibaDangleLeft {
+      0% { transform: scaleX(-1) rotate(-7deg) scale(1.06); }
+      100% { transform: scaleX(-1) rotate(7deg) scale(1.06); }
+    }
+    @keyframes shibaBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes petLegStrideA {
+      0%   { transform: rotate(22deg) translateY(0px); }
+      25%  { transform: rotate(0deg) translateY(-2.5px); }
+      50%  { transform: rotate(-24deg) translateY(0px); }
+      75%  { transform: rotate(2deg) translateY(-1px); }
+      100% { transform: rotate(22deg) translateY(0px); }
+    }
+    @keyframes petLegStrideB {
+      0%   { transform: rotate(-24deg) translateY(0px); }
+      25%  { transform: rotate(2deg) translateY(-1px); }
+      50%  { transform: rotate(22deg) translateY(0px); }
+      75%  { transform: rotate(0deg) translateY(-2.5px); }
+      100% { transform: rotate(-24deg) translateY(0px); }
+    }
+    @keyframes petPawDangle {
+      0%, 100% { transform: rotate(-10deg) translateY(1.5px); }
+      50%      { transform: rotate(12deg) translateY(2px); }
+    }
+    @keyframes tailWag {
+      0%, 100% { transform: rotate(-10deg); }
+      50% { transform: rotate(18deg); }
+    }
+    @keyframes earWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-6deg); }
+    }
+    @keyframes shibaJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-24px) scale(0.95, 1.07); }
+      65% { transform: translateY(0) scale(1.06, 0.94); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .shiba-body-bob { animation: shibaBob 0.36s ease-in-out infinite; }
+    .shiba-hip-back { transform-origin: 24px 41px; animation: petLegStrideB 0.36s linear infinite; }
+    .shiba-hip-front { transform-origin: 29px 41px; animation: petLegStrideA 0.36s linear infinite; }
+    .shiba-shoulder-back { transform-origin: 45px 41px; animation: petLegStrideA 0.36s linear infinite; }
+    .shiba-shoulder-front { transform-origin: 50px 41px; animation: petLegStrideB 0.36s linear infinite; }
+    .shiba-sprite.is-held .shiba-hip-back,
+    .shiba-sprite.is-held .shiba-shoulder-front { animation: petPawDangle 0.45s ease-in-out infinite alternate; }
+    .shiba-sprite.is-held .shiba-hip-front,
+    .shiba-sprite.is-held .shiba-shoulder-back { animation: petPawDangle 0.45s ease-in-out infinite alternate-reverse; }
+    .shiba-tail { transform-origin: 17px 36px; animation: tailWag 0.32s ease-in-out infinite; }
+    .shiba-ear { transform-origin: 51px 18px; animation: earWiggle 0.6s ease-in-out infinite; }
+    .shiba-jumping { animation: shibaJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .pet-bubble {
+      background: #FFFDF9;
+      border: 1.5px solid #EADBC8;
+      color: #4A3525;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      max-width: 320px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 4px 12px rgba(74, 53, 37, 0.1);
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-20 season-spring">
+  <!-- Nền động 4 mùa & Pháo giấy ăn mừng -->
+  <canvas id="seasonCanvas"></canvas>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FFFDF9]/85 backdrop-blur-md border-b border-latte/90">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="index.html" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-apricotSoft to-[#FAD4BC] border border-latte flex items-center justify-center text-apricot shadow-sm group-hover:scale-105 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 4l9 6.5M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 20v-6h5v6"/>
+          </svg>
+        </div>
+        <div>
+          <span class="font-display font-bold text-lg text-cocoa block leading-none tracking-tight">Tiệm Nhỏ Chi Chi</span>
+          <span id="seasonSubTag" class="text-[11px] font-semibold text-cocoaMuted">🌸 Không khí Mùa Xuân · Đặt đơn nhanh</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openMyOrdersModal()" class="pill-btn px-3.5 py-2 text-xs font-bold bg-apricotSoft/80 border border-apricot/25 text-apricot hover:bg-apricot hover:text-white flex items-center gap-1.5">
+          <span>🧾</span>
+          <span class="hidden sm:inline">Đơn đã đặt</span>
+          <span id="myOrderBadge" class="px-1.5 py-0.2 rounded-full bg-apricot text-white text-[10px] font-extrabold">0</span>
+        </button>
+        <a href="admin.html" class="pill-btn px-4 py-2 text-xs font-bold bg-cardbg border border-latte text-cocoa hover:border-apricot hover:text-apricot">
+          Quản trị
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 py-7 flex-1">
+    <!-- Hero Card -->
+    <section class="bg-cardbg/92 backdrop-blur-md border border-latte rounded-[32px] p-6 sm:p-9 mb-8 text-center relative overflow-hidden shadow-sm">
+      <div class="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-apricotSoft/60 blur-2xl"></div>
+      <div class="pointer-events-none absolute -bottom-20 -right-16 w-56 h-56 rounded-full bg-[#FDE68A]/35 blur-2xl"></div>
+
+      <div class="relative z-10">
+        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-apricotSoft text-apricot text-xs font-bold mb-3.5 border border-apricot/20">
+          <span>🐾</span> Không cần thanh toán online · Bấm vào ảnh để phóng to sắc nét
+        </div>
+        <h1 class="font-display text-2xl sm:text-4xl font-bold text-cocoa tracking-tight">
+          Góc nhỏ đồ xinh ấm áp cho tổ ấm của bạn
+        </h1>
+        <p class="text-sm text-cocoaMuted mt-2.5 max-w-xl mx-auto leading-relaxed">
+          Chọn món đồ bạn thích, xem đủ góc ảnh gốc toàn màn hình và đặt đơn siêu gọn — chốt đơn xong còn có bé thú cưng ra gửi lời cảm ơn cực đáng yêu nữa nha!
+        </p>
+
+        <!-- Search + Sort -->
+        <div class="max-w-2xl mx-auto mt-6 flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input id="searchInput" type="text" oninput="renderShop()" placeholder="Tìm kiếm cốc gốm, khay gỗ, đèn ngủ, nến thơm..." class="w-full pl-11 pr-9 py-3 text-sm bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot focus:ring-2 focus:ring-apricot/15 transition placeholder:text-cocoaMuted/70">
+            <svg class="w-4 h-4 text-cocoaMuted absolute left-4 top-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <button id="clearSearchBtn" type="button" onclick="clearSearch()" class="hidden absolute right-3 top-2.5 w-6 h-6 rounded-full bg-latte/70 hover:bg-apricot hover:text-white text-cocoa text-xs font-bold">✕</button>
+          </div>
+          <select id="sortSelect" onchange="renderShop()" class="px-4 py-3 text-xs font-bold bg-cream border border-latte rounded-full text-cocoa focus:outline-none focus:border-apricot cursor-pointer">
+            <option value="default">Sắp xếp: Nổi bật</option>
+            <option value="price-asc">Giá: Thấp đến Cao</option>
+            <option value="price-desc">Giá: Cao đến Thấp</option>
+          </select>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div id="categoryBar" class="mt-4 flex flex-wrap justify-center items-center gap-2"></div>
+
+        <!-- Pet Controls + Trust Highlights -->
+        <div class="mt-4 pt-4 border-t border-latte/60 flex flex-wrap justify-center items-center gap-2.5">
+          <button type="button" onclick="togglePet()" id="petToggleBtn" class="text-[11px] font-bold text-cocoaMuted hover:text-apricot bg-cream border border-latte px-3.5 py-1.5 rounded-full transition">
+            🐕 Bé Cún: Bật (kéo thả bé đi chơi được nha!)
+          </button>
+          <button type="button" onclick="resetPetPos()" id="petResetBtn" class="hidden text-[11px] font-bold text-apricot bg-apricotSoft border border-apricot/30 px-3.5 py-1.5 rounded-full transition hover:bg-apricot hover:text-white">
+            ↺ Về góc cũ
+          </button>
+          <span class="text-[11px] font-semibold text-cocoaMuted bg-cream/80 border border-latte/80 px-3 py-1.5 rounded-full">
+            ✨ Kiểm tra hàng thoải mái khi nhận
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Count Bar -->
+    <div class="flex items-center justify-between mb-4 px-1">
+      <p class="text-xs font-bold text-cocoaMuted">
+        Hiển thị <span id="visibleProductCount" class="text-cocoa font-extrabold">0</span> sản phẩm tuyển chọn
+      </p>
+      <span class="text-[11px] text-cocoaMuted hidden sm:inline">Nhấn vào sản phẩm để xem chi tiết & đặt nhanh</span>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 mt-10 border-t border-latte/80 bg-cardbg/75 backdrop-blur-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cocoaMuted">
+      <div class="flex items-center gap-2">
+        <span class="font-display font-bold text-cocoa">Tiệm Nhỏ Chi Chi</span>
+        <span>·</span>
+        <span>Đồ xinh thủ công & decor ấm áp mỗi ngày 🧡</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Hotline xác nhận đơn: <strong class="text-cocoa">0901 234 567</strong></span>
+        <a href="admin.html" class="font-bold text-apricot hover:underline">Trang quản trị →</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Bé Cún Shiba Chạy Ngang Màn Hình (Kéo Thả Được) -->
+  <div id="pet-track">
+    <div id="shiba-actor" title="Kéo thả để bế bé Cún đi chỗ khác hoặc chạm nhẹ để bé nhảy!">
+      <div id="petBubble" class="pet-bubble">Gâu gâu! Chào bạn nha 🧡</div>
+      <div id="shibaJumpWrap">
+        <svg id="shibaSprite" class="shiba-sprite w-[74px] h-[64px] drop-shadow-sm" viewBox="0 0 80 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="38" cy="60" rx="22" ry="3.2" fill="#4A3525" opacity="0.12"/>
+          <path class="shiba-tail" d="M17 36 C9 32, 8 22, 15 21 C20 20, 21 27, 18 33" stroke="#E07A38" stroke-width="5.5" stroke-linecap="round"/>
+          <g class="shiba-hip-back">
+            <rect x="20" y="38" width="8.5" height="10" rx="4.2" fill="#C96426"/>
+            <rect x="21.2" y="45" width="6.2" height="10.5" rx="3.1" fill="#C96426"/>
+            <ellipse cx="25" cy="56" rx="4.4" ry="2.6" fill="#F5E6D3"/>
+          </g>
+          <g class="shiba-shoulder-back">
+            <rect x="41.5" y="38" width="8" height="10" rx="4" fill="#C96426"/>
+            <rect x="42.5" y="45" width="6" height="10.5" rx="3" fill="#C96426"/>
+            <ellipse cx="46.2" cy="56" rx="4.2" ry="2.6" fill="#F5E6D3"/>
+          </g>
+          <g class="shiba-body-bob">
+            <rect x="17" y="29" width="38" height="19.5" rx="9.7" fill="#F28444"/>
+            <path d="M26 46.5 C34 48.5, 44 47.5, 51 43.5 L49 38.5 C41 41.5, 31 41.5, 25 40.5 Z" fill="#FFF8EE"/>
+            <rect x="39" y="27" width="12" height="4.5" rx="2.2" fill="#7C4D2B"/>
+            <circle cx="49" cy="30" r="2.2" fill="#FBBF24"/>
+            <polygon points="44,19 47,8 53,17" fill="#E07A38"/>
+            <circle cx="54" cy="23" r="13.5" fill="#F28444"/>
+            <path d="M45 25 C45 20, 63 20, 66 25 C67 31, 60 35, 53 35 C47 35, 44 30, 45 25 Z" fill="#FFF8EE"/>
+            <polygon class="shiba-ear" points="49,16 54,5 59,15" fill="#F28444"/>
+            <polygon class="shiba-ear" points="51,15 54,8 57,14" fill="#FDECE2"/>
+            <circle cx="58" cy="21.5" r="2" fill="#3D2817"/>
+            <circle cx="58.7" cy="20.8" r="0.7" fill="#FFFFFF"/>
+            <ellipse cx="65.5" cy="24.5" rx="2.3" ry="1.8" fill="#3D2817"/>
+            <circle cx="55.5" cy="25.5" r="2.2" fill="#F99B7D" opacity="0.75"/>
+            <path d="M61 27.5 Q63 29.5 65 27.5" stroke="#3D2817" stroke-width="1.5" stroke-linecap="round"/>
+          </g>
+          <g class="shiba-hip-front">
+            <rect x="24" y="38.5" width="9.5" height="10.5" rx="4.7" fill="#F28444"/>
+            <rect x="25.5" y="45.5" width="6.6" height="11" rx="3.3" fill="#F28444"/>
+            <ellipse cx="29.6" cy="57" rx="4.8" ry="2.9" fill="#FFF8EE"/>
+            <circle cx="29.6" cy="57.3" r="1.2" fill="#F9A88C"/>
+          </g>
+          <g class="shiba-shoulder-front">
+            <rect x="46" y="38.5" width="8.5" height="10.5" rx="4.2" fill="#F28444"/>
+            <rect x="47" y="45.5" width="6.4" height="11" rx="3.2" fill="#F28444"/>
+            <ellipse cx="51" cy="57" rx="4.6" ry="2.9" fill="#FFF8EE"/>
+            <circle cx="51" cy="57.3" r="1.2" fill="#F9A88C"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đặt Hàng -->
+  <div id="orderModal" onclick="if(event.target.id==='orderModal') closeOrderModal()" class="hidden fixed inset-0 z-50 bg-[#4A3525]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-cardbg border-2 border-latte rounded-[30px] w-full max-w-4xl overflow-hidden shadow-2xl my-auto">
+      <div class="flex items-center justify-between px-6 py-4 bg-cream border-b border-latte">
+        <span class="font-display font-bold text-base text-cocoa">Thông tin sản phẩm & Đặt đơn</span>
+        <button type="button" onclick="closeOrderModal()" class="w-8 h-8 rounded-full bg-cardbg border border-latte hover:bg-apricotSoft text-cocoa flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12">
+        <!-- Cột Trái: Ảnh & Mô tả -->
+        <div class="md:col-span-6 p-5 sm:p-6 bg-cream/65 border-b md:border-b-0 md:border-r border-latte flex flex-col justify-between">
+          <div>
+            <div onclick="openFullImageLightbox()" title="Bấm để xem ảnh gốc toàn màn hình" class="group aspect-square rounded-2xl overflow-hidden bg-white border border-latte mb-3 relative cursor-zoom-in flex items-center justify-center p-2">
+              <img id="modalMainImg" src="" alt="" class="max-w-full max-h-full object-contain transition duration-300 group-hover:scale-[1.03]">
+              <span class="absolute top-2.5 left-2.5 bg-[#4A3525]/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1 opacity-90 group-hover:bg-apricot transition">
+                🔍 Xem ảnh gốc full
+              </span>
+              <span id="modalImgCounter" class="absolute bottom-2.5 right-2.5 bg-[#4A3525]/75 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full">1 / 1</span>
+            </div>
+            <div id="modalThumbnails" class="grid grid-cols-5 gap-2 mb-4"></div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="modalProdCategory" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-apricotSoft text-apricot"></span>
+              <span id="modalProdBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cocoa text-white"></span>
+            </div>
+            <h2 id="modalProdName" class="font-display text-xl font-bold text-cocoa"></h2>
+            <p id="modalProdPrice" class="text-lg font-extrabold text-apricot mt-0.5"></p>
+            <p id="modalProdDesc" class="text-sm text-cocoaMuted mt-2.5 leading-relaxed whitespace-pre-line max-h-28 overflow-y-auto custom-scroll"></p>
+          </div>
+        </div>
+
+        <!-- Cột Phải: Form Đặt Hàng / Màn Hình Cảm Ơn Con Vật -->
+        <div class="md:col-span-6 p-5 sm:p-6 flex flex-col justify-center">
+          <div id="orderFormContainer">
+            <h3 class="font-display font-bold text-lg text-cocoa mb-1">Điền thông tin nhận hàng</h3>
+            <p class="text-xs text-cocoaMuted mb-4">Không cần chuyển khoản trước — shop sẽ gọi xác nhận đơn cho bạn.</p>
+            <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-3.5">
+              <input type="hidden" id="orderProdId">
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Số lượng muốn đặt *</label>
+                <div class="flex items-center justify-between bg-cream border border-latte rounded-2xl p-1.5">
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="adjustQty(-1)" class="w-9 h-9 rounded-xl bg-cardbg border border-latte font-bold text-base hover:border-apricot">−</button>
+                    <input id="orderQty" type="number" min="1" max="999" value="1" oninput="updateOrderTotal()" class="w-12 text-center font-bold text-sm bg-transparent focus:outline-none">
+                    <button type="button" onclick="adjustQty(1)" class="w-9 h-9 rounded-xl bg-cardbg border border-latte font-bold text-base hover:border-apricot">+</button>
+                  </div>
+                  <div class="pr-3 text-right">
+                    <span class="text-[11px] text-cocoaMuted block">Tạm tính</span>
+                    <span id="orderTotalDisplay" class="font-extrabold text-base text-apricot">0đ</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Họ và tên của bạn *</label>
+                <input id="orderName" type="text" required placeholder="Ví dụ: Nguyễn Minh Anh" class="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Số điện thoại liên hệ *</label>
+                <input id="orderPhone" type="tel" required placeholder="Ví dụ: 0901 234 567" class="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-cocoa mb-1">Ghi chú thêm (địa chỉ, giờ giao, gói quà...)</label>
+                <textarea id="orderNote" rows="2" placeholder="Ví dụ: Giao giờ hành chính, gói quà thắt nơ giúp mình nhé..." class="w-full px-3.5 py-2 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"></textarea>
+              </div>
+              <button type="submit" class="pill-btn w-full py-3.5 bg-apricot hover:bg-apricotHover text-white font-bold text-sm shadow-md shadow-apricot/25">
+                Xác nhận đặt đơn hàng 🧡
+              </button>
+            </form>
+          </div>
+
+          <!-- Màn hình Đặt Hàng Thành Công + Con Vật Dễ Thương Nói Lời Cảm Ơn Random -->
+          <div id="orderSuccessContainer" class="hidden text-center py-2">
+            <!-- Bong bóng lời thoại vui nhộn -->
+            <div id="thankYouBubble" class="speech-bubble-tail speech-bubble-anim bg-cardbg border-2 border-apricot rounded-2xl px-4 py-3 mb-4 shadow-sm">
+              <span id="thankYouTag" class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-apricotSoft text-apricot mb-1.5"></span>
+              <p id="thankYouQuote" class="font-display font-bold text-sm sm:text-base text-cocoa leading-snug"></p>
+            </div>
+
+            <!-- Icon Con Vật Hoạt Hình Nảy Lên -->
+            <div class="flex flex-col items-center justify-center mb-3">
+              <div id="thankYouAnimalStage" class="w-28 h-28 rounded-full flex items-center justify-center p-2.5 border-2 shadow-md mascot-pop-in">
+                <div id="thankYouAnimalSvg" class="w-full h-full mascot-idle"></div>
+              </div>
+              <div class="mt-2 flex items-center gap-2">
+                <span id="thankYouAnimalName" class="text-xs font-extrabold text-cocoa"></span>
+                <button type="button" onclick="spinRandomThankYou()" class="pill-btn px-2.5 py-1 text-[11px] font-bold bg-apricotSoft text-apricot hover:bg-apricot hover:text-white border border-apricot/25">
+                  🎲 Đổi con vật & lời chúc
+                </button>
+              </div>
+            </div>
+
+            <!-- Phiếu Tóm Tắt Đơn -->
+            <div class="bg-cream border border-latte rounded-2xl p-3.5 my-3 text-left text-xs space-y-1.5">
+              <div class="flex justify-between"><span class="text-cocoaMuted">Mã đơn hàng:</span><span id="receiptCode" class="font-bold text-apricot"></span></div>
+              <div class="flex justify-between gap-3"><span class="text-cocoaMuted shrink-0">Sản phẩm:</span><span id="receiptProd" class="font-bold text-cocoa text-right"></span></div>
+              <div class="flex justify-between"><span class="text-cocoaMuted">Số lượng:</span><span id="receiptQty" class="font-bold text-cocoa"></span></div>
+              <div class="flex justify-between gap-3"><span class="text-cocoaMuted shrink-0">Khách nhận:</span><span id="receiptCustomer" class="font-bold text-cocoa text-right"></span></div>
+              <div class="flex justify-between border-t border-latte pt-1.5"><span class="text-cocoaMuted">Tổng tạm tính:</span><span id="receiptTotal" class="font-extrabold text-apricot"></span></div>
+            </div>
+
+            <button type="button" onclick="closeOrderModal()" class="pill-btn w-full py-3 bg-cocoa hover:bg-apricot text-white font-bold text-xs">
+              Tiếp tục xem món khác ✨
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Lịch Sử Đơn Hàng Đã Đặt -->
+  <div id="myOrdersModal" onclick="if(event.target.id==='myOrdersModal') closeMyOrdersModal()" class="hidden fixed inset-0 z-50 bg-[#4A3525]/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-cardbg border-2 border-latte rounded-[28px] w-full max-w-xl max-h-[82vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 bg-cream border-b border-latte flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-base text-cocoa">Đơn hàng gần đây của bạn</h3>
+          <p class="text-[11px] text-cocoaMuted">Lưu trực tiếp trên trình duyệt hiện tại</p>
+        </div>
+        <button type="button" onclick="closeMyOrdersModal()" class="w-8 h-8 rounded-full bg-cardbg border border-latte hover:bg-apricotSoft text-cocoa font-bold">✕</button>
+      </div>
+      <div id="myOrdersList" class="p-5 overflow-y-auto custom-scroll space-y-3 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Lightbox Xem Ảnh Gốc Toàn Màn Hình Không Bị Khuyết -->
+  <div id="fullImageLightbox" onclick="closeFullImageLightbox(event)" class="hidden fixed inset-0 z-[70] bg-black/90 backdrop-blur-sm flex flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white mb-3 px-2">
+      <span id="lightboxCaption" class="text-xs sm:text-sm font-bold text-white/90">Ảnh gốc sản phẩm (1 / 1)</span>
+      <button type="button" onclick="closeFullImageLightbox()" class="px-4 py-1.5 rounded-full bg-white/15 hover:bg-apricot text-white text-xs font-bold transition">✕ Đóng ảnh phóng to</button>
+    </div>
+    <div class="relative w-full flex-1 flex items-center justify-center overflow-hidden">
+      <button id="lightboxPrevBtn" type="button" onclick="stepLightboxImg(-1, event)" class="hidden absolute left-2 sm:left-6 z-10 w-11 h-11 rounded-full bg-white/20 hover:bg-apricot text-white font-bold text-lg flex items-center justify-center transition">‹</button>
+      <img id="lightboxFullImg" src="" alt="Ảnh gốc đầy đủ" onclick="event.stopPropagation()" class="max-w-[95vw] max-h-[82vh] w-auto h-auto object-contain rounded-xl shadow-2xl select-none">
+      <button id="lightboxNextBtn" type="button" onclick="stepLightboxImg(1, event)" class="hidden absolute right-2 sm:right-6 z-10 w-11 h-11 rounded-full bg-white/20 hover:bg-apricot text-white font-bold text-lg flex items-center justify-center transition">›</button>
+    </div>
+  </div>
+
+  <script src="shop-data.js"></script>
+  <script>
+    const {
+      STORAGE_PRODUCTS,
+      STORAGE_ORDERS,
+      STORAGE_SEASON,
+      PET_POS_KEY,
+      PRODUCT_CATEGORIES,
+      getProducts,
+      getOrders,
+      saveOrders,
+      formatVND,
+      esc,
+      pickRandomThankYou
+    } = window.ChiChiShop;
+
+    // ================= NỀN ĐỘNG 4 MÙA (XUÂN - HẠ - THU - ĐÔNG) =================
+    const seasonLabels = {
+      spring: '🌸 Không khí Mùa Xuân · Đặt đơn nhanh',
+      summer: '☀️ Không khí Mùa Hạ · Đặt đơn nhanh',
+      autumn: '🍁 Không khí Mùa Thu · Đặt đơn nhanh',
+      winter: '❄️ Không khí Mùa Đông · Đặt đơn nhanh'
+    };
+    let currentSeason = localStorage.getItem(STORAGE_SEASON) || 'spring';
+    const seasonCanvas = document.getElementById('seasonCanvas');
+    const sCtx = seasonCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeSeasonCanvas() {
+      seasonCanvas.width = window.innerWidth;
+      seasonCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+
+    function createSeasonParticle(season, randomY = true) {
+      const w = seasonCanvas.width;
+      const h = seasonCanvas.height;
+      if (season === 'spring') {
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : -20,
+          size: 5 + Math.random() * 6,
+          speedY: 0.7 + Math.random() * 1.1,
+          speedX: -0.4 + Math.random() * 0.9,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.03,
+          color: Math.random() > 0.35 ? '#FFB7C5' : '#FFD6E0'
+        };
+      }
+      if (season === 'summer') {
+        return {
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: 2.5 + Math.random() * 4.5,
+          speedY: -0.25 - Math.random() * 0.55,
+          speedX: (Math.random() - 0.5) * 0.6,
+          phase: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.4 ? '#FBBF24' : '#F97316'
+        };
+      }
+      if (season === 'autumn') {
+        const colors = ['#E86F2C', '#D97706', '#C2410C', '#F59E0B'];
+        return {
+          x: Math.random() * w,
+          y: randomY ? Math.random() * h : -24,
+          size: 7 + Math.random() * 7,
+          speedY: 0.9 + Math.random() * 1.3,
+          speedX: -0.6 + Math.random() * 1.4,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.04,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        };
+      }
+      return {
+        x: Math.random() * w,
+        y: randomY ? Math.random() * h : -15,
+        size: 2.5 + Math.random() * 4.5,
+        speedY: 0.6 + Math.random() * 1.1,
+        speedX: (Math.random() - 0.5) * 0.5,
+        alpha: 0.5 + Math.random() * 0.45
+      };
+    }
+
+    function applySeasonTheme(season) {
+      currentSeason = ['spring', 'summer', 'autumn', 'winter'].includes(season) ? season : 'spring';
+      document.body.classList.remove('season-spring', 'season-summer', 'season-autumn', 'season-winter');
+      document.body.classList.add('season-' + currentSeason);
+      document.getElementById('seasonSubTag').textContent = seasonLabels[currentSeason];
+      const count = currentSeason === 'summer' ? 36 : 44;
+      particles = Array.from({ length: count }, () => createSeasonParticle(currentSeason, true));
+    }
+
+    function animateSeasonCanvas() {
+      const w = seasonCanvas.width;
+      const h = seasonCanvas.height;
+      sCtx.clearRect(0, 0, w, h);
+
+      if (currentSeason === 'summer') {
+        const grad = sCtx.createRadialGradient(w * 0.88, h * 0.08, 10, w * 0.88, h * 0.08, 260);
+        grad.addColorStop(0, 'rgba(253, 224, 71, 0.25)');
+        grad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        sCtx.fillStyle = grad;
+        sCtx.fillRect(0, 0, w, h);
+      }
+
+      particles.forEach((p, idx) => {
+        if (currentSeason === 'spring') {
+          p.x += p.speedX + Math.sin(p.y * 0.02) * 0.35;
+          p.y += p.speedY;
+          p.rot += p.rotSpeed;
+          if (p.y > h + 20) particles[idx] = createSeasonParticle('spring', false);
+          sCtx.save();
+          sCtx.translate(p.x, p.y);
+          sCtx.rotate(p.rot);
+          sCtx.fillStyle = p.color;
+          sCtx.beginPath();
+          sCtx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        } else if (currentSeason === 'summer') {
+          p.phase += 0.035;
+          p.x += p.speedX + Math.cos(p.phase) * 0.25;
+          p.y += p.speedY;
+          if (p.y < -15) { p.y = h + 15; p.x = Math.random() * w; }
+          const glow = 0.35 + Math.abs(Math.sin(p.phase)) * 0.55;
+          sCtx.save();
+          sCtx.globalAlpha = glow;
+          sCtx.fillStyle = p.color;
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        } else if (currentSeason === 'autumn') {
+          p.x += p.speedX + Math.sin(p.y * 0.018) * 0.55;
+          p.y += p.speedY;
+          p.rot += p.rotSpeed;
+          if (p.y > h + 24) particles[idx] = createSeasonParticle('autumn', false);
+          sCtx.save();
+          sCtx.translate(p.x, p.y);
+          sCtx.rotate(p.rot);
+          sCtx.fillStyle = p.color;
+          sCtx.beginPath();
+          sCtx.moveTo(0, -p.size);
+          sCtx.quadraticCurveTo(p.size * 0.85, 0, 0, p.size);
+          sCtx.quadraticCurveTo(-p.size * 0.85, 0, 0, -p.size);
+          sCtx.fill();
+          sCtx.restore();
+        } else {
+          p.x += p.speedX + Math.sin(p.y * 0.02) * 0.3;
+          p.y += p.speedY;
+          if (p.y > h + 15) particles[idx] = createSeasonParticle('winter', false);
+          sCtx.save();
+          sCtx.globalAlpha = p.alpha;
+          sCtx.fillStyle = '#CBD5E1';
+          sCtx.beginPath();
+          sCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          sCtx.fill();
+          sCtx.restore();
+        }
+      });
+
+      requestAnimationFrame(animateSeasonCanvas);
+    }
+
+    // ================= PHÁO GIẤY ĂN MỪNG KHI ĐẶT ĐƠN =================
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRunning = false;
+
+    function launchConfetti() {
+      const colors = ['#F28444', '#FBBF24', '#FB7185', '#34D399', '#60A5FA', '#F472B6'];
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight * 0.42;
+      for (let i = 0; i < 65; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 8;
+        confettiPieces.push({
+          x: cx + (Math.random() - 0.5) * 140,
+          y: cy + (Math.random() - 0.5) * 60,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          size: 5 + Math.random() * 6,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.25,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+      if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiPieces = confettiPieces.filter(p => p.life > 0.02);
+      confettiPieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.vx *= 0.985;
+        p.rot += p.rotSpeed;
+        p.life -= 0.014;
+        cCtx.save();
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate(p.rot);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+        cCtx.restore();
+      });
+      if (confettiPieces.length) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiRunning = false;
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      }
+    }
+
+    window.addEventListener('resize', resizeSeasonCanvas);
+    resizeSeasonCanvas();
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_SEASON && e.newValue) applySeasonTheme(e.newValue);
+      if (e.key === STORAGE_PRODUCTS) {
+        renderCategoryBar();
+        renderShop();
+      }
+      if (e.key === STORAGE_ORDERS) updateMyOrderBadge();
+    });
+
+    // ================= DANH MỤC, SẢN PHẨM & ĐẶT HÀNG =================
+    let activeCategory = 'Tất cả';
+    let currentProd = null;
+    let currentModalImgs = [];
+    let currentModalImgIdx = 0;
+
+    function getDynamicCategories() {
+      const prods = getProducts();
+      const set = new Set(PRODUCT_CATEGORIES);
+      prods.forEach(p => {
+        if (p.category && p.category.trim()) set.add(p.category.trim());
+      });
+      return Array.from(set);
+    }
+
+    function renderCategoryBar() {
+      const cats = getDynamicCategories();
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = cats.map(cat => {
+        const isActive = cat === activeCategory;
+        return `<button type="button" onclick="selectCategory('${esc(cat)}')" class="pill-btn px-4 py-1.5 text-xs font-bold border ${
+          isActive
+            ? 'bg-apricot text-white border-apricot shadow-sm'
+            : 'bg-cream text-cocoa border-latte hover:border-apricot hover:text-apricot'
+        }">${esc(cat)}</button>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategoryBar();
+      renderShop();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      renderShop();
+    }
+
+    function renderShop() {
+      const kwInput = document.getElementById('searchInput');
+      const kw = kwInput.value.trim().toLowerCase();
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !kw);
+
+      const sortVal = document.getElementById('sortSelect').value;
+      let list = getProducts().filter(p => {
+        const matchKw = p.name.toLowerCase().includes(kw) || (p.description || '').toLowerCase().includes(kw) || (p.category || '').toLowerCase().includes(kw);
+        const matchCat = activeCategory === 'Tất cả' || (p.category || 'Khác') === activeCategory;
+        return matchKw && matchCat;
+      });
+
+      if (sortVal === 'price-asc') list = [...list].sort((a, b) => Number(a.price) - Number(b.price));
+      if (sortVal === 'price-desc') list = [...list].sort((a, b) => Number(b.price) - Number(a.price));
+
+      document.getElementById('visibleProductCount').textContent = list.length;
+      const grid = document.getElementById('productGrid');
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-16 bg-cardbg/90 border border-latte rounded-3xl text-sm text-cocoaMuted">
+          <div class="text-3xl mb-2">🐾</div>
+          Không tìm thấy sản phẩm phù hợp rồi, bạn thử từ khóa khác nha!
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const imgs = p.images && p.images.length ? p.images : ['https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=85'];
+        return `
+          <div onclick="openOrderModal('${p.id}')" class="cute-card overflow-hidden cursor-pointer flex flex-col group">
+            <div class="relative aspect-square bg-white overflow-hidden flex items-center justify-center">
+              <img src="${imgs[0]}" alt="${esc(p.name)}" loading="lazy" class="w-full h-full object-cover transition duration-500 group-hover:scale-105">
+              ${p.badge ? `<span class="absolute top-3 left-3 bg-apricot text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">${esc(p.badge)}</span>` : ''}
+              ${imgs.length > 1 ? `<span class="absolute top-3 right-3 bg-cardbg/90 backdrop-blur-xs border border-latte text-cocoa text-[11px] font-bold px-2.5 py-0.5 rounded-full">📷 ${imgs.length} ảnh</span>` : ''}
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-cocoaMuted bg-cream border border-latte/80 px-2.5 py-0.5 rounded-full mb-2">${esc(p.category || 'Đồ xinh')}</span>
+                <h3 class="font-display font-bold text-base text-cocoa line-clamp-1 group-hover:text-apricot transition">${esc(p.name)}</h3>
+                <p class="text-xs text-cocoaMuted line-clamp-2 mt-1 leading-relaxed">${esc(p.description || '')}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-latte/70 flex items-center justify-between">
+                <span class="font-extrabold text-base text-apricot">${formatVND(p.price)}</span>
+                <span class="pill-btn px-4 py-1.5 bg-apricotSoft group-hover:bg-apricot group-hover:text-white text-apricot font-bold text-xs transition">Đặt mua</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openOrderModal(id) {
+      const p = getProducts().find(x => x.id === id);
+      if (!p) return;
+      currentProd = p;
+      const imgs = p.images && p.images.length ? p.images : ['https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=85'];
+      currentModalImgs = imgs;
+      currentModalImgIdx = 0;
+
+      document.getElementById('orderProdId').value = p.id;
+      document.getElementById('modalProdCategory').textContent = p.category || 'Đồ xinh';
+      const badgeEl = document.getElementById('modalProdBadge');
+      if (p.badge) {
+        badgeEl.textContent = p.badge;
+        badgeEl.classList.remove('hidden');
+      } else {
+        badgeEl.classList.add('hidden');
+      }
+      document.getElementById('modalProdName').textContent = p.name;
+      document.getElementById('modalProdPrice').textContent = formatVND(p.price);
+      document.getElementById('modalProdDesc').textContent = p.description || '';
+      document.getElementById('orderForm').reset();
+      document.getElementById('orderQty').value = 1;
+      document.getElementById('orderFormContainer').classList.remove('hidden');
+      document.getElementById('orderSuccessContainer').classList.add('hidden');
+      setModalImg(0);
+      updateOrderTotal();
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function setModalImg(idx) {
+      currentModalImgIdx = idx;
+      const imgs = currentModalImgs;
+      document.getElementById('modalMainImg').src = imgs[idx];
+      document.getElementById('modalImgCounter').textContent = `${idx + 1} / ${imgs.length}`;
+      document.getElementById('modalThumbnails').innerHTML = imgs.map((src, i) => `
+        <button type="button" onclick="setModalImg(${i})" class="aspect-square rounded-xl overflow-hidden bg-white border-2 ${i === idx ? 'border-apricot' : 'border-latte opacity-65 hover:opacity-100'}">
+          <img src="${src}" class="w-full h-full object-contain">
+        </button>`).join('');
+    }
+
+    function openFullImageLightbox() {
+      if (!currentModalImgs.length) return;
+      updateLightboxView();
+      document.getElementById('fullImageLightbox').classList.remove('hidden');
+    }
+    function updateLightboxView() {
+      const total = currentModalImgs.length;
+      document.getElementById('lightboxFullImg').src = currentModalImgs[currentModalImgIdx];
+      document.getElementById('lightboxCaption').textContent = `${currentProd ? currentProd.name : 'Ảnh sản phẩm'} — Ảnh gốc ${currentModalImgIdx + 1} / ${total}`;
+      document.getElementById('lightboxPrevBtn').classList.toggle('hidden', total <= 1);
+      document.getElementById('lightboxNextBtn').classList.toggle('hidden', total <= 1);
+    }
+    function stepLightboxImg(delta, e) {
+      if (e) e.stopPropagation();
+      const total = currentModalImgs.length;
+      if (total <= 1) return;
+      currentModalImgIdx = (currentModalImgIdx + delta + total) % total;
+      setModalImg(currentModalImgIdx);
+      updateLightboxView();
+    }
+    function closeFullImageLightbox(e) {
+      if (e && e.target && e.target.id !== 'fullImageLightbox') return;
+      document.getElementById('fullImageLightbox').classList.add('hidden');
+    }
+    window.addEventListener('keydown', (e) => {
+      const lb = document.getElementById('fullImageLightbox');
+      if (!lb.classList.contains('hidden')) {
+        if (e.key === 'Escape') closeFullImageLightbox();
+        if (e.key === 'ArrowLeft') stepLightboxImg(-1);
+        if (e.key === 'ArrowRight') stepLightboxImg(1);
+        return;
+      }
+      if (e.key === 'Escape') {
+        closeOrderModal();
+        closeMyOrdersModal();
+      }
+    });
+
+    function closeOrderModal() { document.getElementById('orderModal').classList.add('hidden'); }
+    function adjustQty(delta) {
+      const input = document.getElementById('orderQty');
+      input.value = Math.max(1, (parseInt(input.value, 10) || 1) + delta);
+      updateOrderTotal();
+    }
+    function updateOrderTotal() {
+      if (!currentProd) return;
+      const qty = Math.max(1, parseInt(document.getElementById('orderQty').value, 10) || 1);
+      document.getElementById('orderTotalDisplay').textContent = formatVND(qty * currentProd.price);
+    }
+
+    function spinRandomThankYou() {
+      const { animal, thankYou } = pickRandomThankYou();
+      const stage = document.getElementById('thankYouAnimalStage');
+      const bubble = document.getElementById('thankYouBubble');
+
+      stage.style.backgroundColor = animal.accentBg;
+      stage.style.borderColor = animal.accentBorder;
+      document.getElementById('thankYouAnimalSvg').innerHTML = animal.svg;
+      document.getElementById('thankYouAnimalName').textContent = animal.name;
+      document.getElementById('thankYouTag').textContent = thankYou.tag;
+      document.getElementById('thankYouQuote').textContent = `“${thankYou.quote}”`;
+
+      // Replay pop-in animation
+      stage.classList.remove('mascot-pop-in');
+      bubble.classList.remove('speech-bubble-anim');
+      void stage.offsetWidth;
+      stage.classList.add('mascot-pop-in');
+      bubble.classList.add('speech-bubble-anim');
+
+      triggerPetCheer(thankYou.quote);
+      return thankYou.quote;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!currentProd) return;
+      const qty = Math.max(1, parseInt(document.getElementById('orderQty').value, 10) || 1);
+      const customerName = document.getElementById('orderName').value.trim();
+      const customerPhone = document.getElementById('orderPhone').value.trim();
+      const note = document.getElementById('orderNote').value.trim();
+      const orderCode = 'DH-' + String(Math.floor(100000 + Math.random() * 900000));
+      const newOrder = {
+        id: orderCode,
+        productId: currentProd.id,
+        productName: currentProd.name,
+        unitPrice: currentProd.price,
+        quantity: qty,
+        totalPrice: qty * currentProd.price,
+        customerName,
+        customerPhone,
+        note,
+        status: 'Mới đặt',
+        createdAt: new Date().toISOString()
+      };
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+      updateMyOrderBadge();
+
+      document.getElementById('receiptCode').textContent = orderCode;
+      document.getElementById('receiptProd').textContent = currentProd.name;
+      document.getElementById('receiptQty').textContent = qty;
+      document.getElementById('receiptCustomer').textContent = `${customerName} (${customerPhone})`;
+      document.getElementById('receiptTotal').textContent = formatVND(newOrder.totalPrice);
+      document.getElementById('orderFormContainer').classList.add('hidden');
+      document.getElementById('orderSuccessContainer').classList.remove('hidden');
+
+      spinRandomThankYou();
+      launchConfetti();
+    }
+
+    // ================= LỊCH SỬ ĐƠN HÀNG CỦA KHÁCH =================
+    function updateMyOrderBadge() {
+      const count = getOrders().length;
+      document.getElementById('myOrderBadge').textContent = count;
+    }
+
+    function openMyOrdersModal() {
+      const orders = getOrders().slice(0, 15);
+      const listEl = document.getElementById('myOrdersList');
+      if (!orders.length) {
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-cocoaMuted">Bạn chưa đặt đơn hàng nào. Chọn một món xinh để mở bát nha 🐾</div>`;
+      } else {
+        listEl.innerHTML = orders.map(o => `
+          <div class="bg-cream border border-latte rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-extrabold text-apricot">${esc(o.id)}</span>
+                <span class="px-2 py-0.5 rounded-full bg-cardbg border border-latte text-[10px] font-bold text-cocoa">${esc(o.status)}</span>
+              </div>
+              <p class="font-display font-bold text-sm text-cocoa mt-1">${esc(o.productName)} <span class="text-cocoaMuted font-normal">× ${o.quantity}</span></p>
+              <p class="text-[11px] text-cocoaMuted mt-0.5">${esc(o.customerName)} · ${esc(o.customerPhone)}</p>
+            </div>
+            <div class="text-left sm:text-right">
+              <span class="font-extrabold text-sm text-cocoa block">${formatVND(o.totalPrice)}</span>
+              <span class="text-[10px] text-cocoaMuted">${new Date(o.createdAt).toLocaleString('vi-VN')}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('myOrdersModal').classList.remove('hidden');
+    }
+
+    function closeMyOrdersModal() {
+      document.getElementById('myOrdersModal').classList.add('hidden');
+    }
+
+    // ================= BÉ CÚN SHIBA KÉO THẢ ĐƯỢC =================
+    let petVisible = true;
+    const petQuotes = [
+      'Gâu gâu! Chào bạn nha 🧡',
+      'Kéo thả bế mình đi chơi được đó! 🐾',
+      'Đặt đơn xong có bạn thú ra cảm ơn nha 🎉',
+      'Bấm vào ảnh sản phẩm để xem full gốc 🔍',
+      'Không cần thanh toán trước đâu nè ✨',
+      'Chúc bạn một ngày thật ấm áp ☕'
+    ];
+    let quoteIdx = 0;
+
+    const shibaActor = document.getElementById('shiba-actor');
+    const shibaSprite = document.getElementById('shibaSprite');
+    const petBubbleEl = document.getElementById('petBubble');
+    const petResetBtn = document.getElementById('petResetBtn');
+
+    const petState = {
+      x: 24,
+      y: Math.max(80, window.innerHeight - 96),
+      dir: 1,
+      speed: 1.05,
+      isDragging: false,
+      hasMoved: false,
+      offsetX: 0,
+      offsetY: 0,
+      customY: false
+    };
+
+    try {
+      const savedPos = JSON.parse(localStorage.getItem(PET_POS_KEY) || 'null');
+      if (savedPos && typeof savedPos.y === 'number') {
+        petState.y = Math.min(Math.max(64, savedPos.y), window.innerHeight - 86);
+        petState.customY = true;
+        petResetBtn.classList.remove('hidden');
+      }
+    } catch (_) {}
+
+    function applyPetPosition() {
+      shibaActor.style.left = petState.x + 'px';
+      shibaActor.style.top = petState.y + 'px';
+    }
+    function updateSpriteDirection() {
+      if (petState.dir === -1) shibaSprite.classList.add('face-left');
+      else shibaSprite.classList.remove('face-left');
+    }
+    function petLoop() {
+      if (petVisible && !petState.isDragging) {
+        const maxX = Math.max(20, window.innerWidth - 96);
+        petState.x += petState.speed * petState.dir;
+        if (petState.x >= maxX) {
+          petState.x = maxX;
+          petState.dir = -1;
+          updateSpriteDirection();
+        } else if (petState.x <= 12) {
+          petState.x = 12;
+          petState.dir = 1;
+          updateSpriteDirection();
+        }
+        applyPetPosition();
+      }
+      requestAnimationFrame(petLoop);
+    }
+    function startDragPet(clientX, clientY) {
+      petState.isDragging = true;
+      petState.hasMoved = false;
+      const rect = shibaActor.getBoundingClientRect();
+      petState.offsetX = clientX - rect.left;
+      petState.offsetY = clientY - rect.top;
+      shibaActor.classList.add('is-dragging');
+      shibaSprite.classList.add('is-held');
+      petBubbleEl.textContent = 'Đang bế đi chơi nè~ 🐾';
+    }
+    function moveDragPet(clientX, clientY) {
+      if (!petState.isDragging) return;
+      const nextX = Math.min(Math.max(4, clientX - petState.offsetX), window.innerWidth - 84);
+      const nextY = Math.min(Math.max(64, clientY - petState.offsetY), window.innerHeight - 80);
+      if (Math.abs(nextX - petState.x) > 3 || Math.abs(nextY - petState.y) > 3) {
+        petState.hasMoved = true;
+        if (nextX < petState.x) petState.dir = -1;
+        else if (nextX > petState.x) petState.dir = 1;
+        updateSpriteDirection();
+      }
+      petState.x = nextX;
+      petState.y = nextY;
+      applyPetPosition();
+    }
+    function endDragPet() {
+      if (!petState.isDragging) return;
+      petState.isDragging = false;
+      shibaActor.classList.remove('is-dragging');
+      shibaSprite.classList.remove('is-held');
+      if (!petState.hasMoved) {
+        petJumpAndSpeak();
+      } else {
+        petState.customY = true;
+        petResetBtn.classList.remove('hidden');
+        localStorage.setItem(PET_POS_KEY, JSON.stringify({ y: petState.y }));
+        petBubbleEl.textContent = 'Chỗ mới êm quá gâu! ✨';
+      }
+    }
+
+    shibaActor.addEventListener('mousedown', (e) => { e.preventDefault(); startDragPet(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', (e) => moveDragPet(e.clientX, e.clientY));
+    window.addEventListener('mouseup', endDragPet);
+    shibaActor.addEventListener('touchstart', (e) => { const t = e.touches[0]; if (t) startDragPet(t.clientX, t.clientY); }, { passive: true });
+    window.addEventListener('touchmove', (e) => { if (!petState.isDragging) return; const t = e.touches[0]; if (t) moveDragPet(t.clientX, t.clientY); }, { passive: true });
+    window.addEventListener('touchend', endDragPet);
+    window.addEventListener('resize', () => {
+      if (!petState.customY) petState.y = Math.max(80, window.innerHeight - 96);
+      else petState.y = Math.min(Math.max(64, petState.y), window.innerHeight - 86);
+      petState.x = Math.min(petState.x, Math.max(12, window.innerWidth - 96));
+      applyPetPosition();
+    });
+
+    function resetPetPos() {
+      petState.customY = false;
+      petState.y = Math.max(80, window.innerHeight - 96);
+      localStorage.removeItem(PET_POS_KEY);
+      petResetBtn.classList.add('hidden');
+      applyPetPosition();
+      triggerPetCheer('Về lại đường mòn quen thuộc rồi! 🐕');
+    }
+    function petJumpAndSpeak() {
+      quoteIdx = (quoteIdx + 1) % petQuotes.length;
+      triggerPetCheer(petQuotes[quoteIdx]);
+    }
+    function triggerPetCheer(msg) {
+      if (!petVisible) return;
+      const wrap = document.getElementById('shibaJumpWrap');
+      petBubbleEl.textContent = msg;
+      wrap.classList.remove('shiba-jumping');
+      void wrap.offsetWidth;
+      wrap.classList.add('shiba-jumping');
+    }
+    function togglePet() {
+      petVisible = !petVisible;
+      document.getElementById('pet-track').style.display = petVisible ? 'block' : 'none';
+      document.getElementById('petToggleBtn').textContent = petVisible ? '🐕 Bé Cún: Bật (kéo thả bé đi chơi được nha!)' : '🐕 Bé Cún: Đang nghỉ';
+    }
+    setInterval(() => {
+      if (!petVisible || petState.isDragging) return;
+      quoteIdx = (quoteIdx + 1) % petQuotes.length;
+      petBubbleEl.textContent = petQuotes[quoteIdx];
+    }, 6500);
+
+    applySeasonTheme(currentSeason);
+    requestAnimationFrame(animateSeasonCanvas);
+    applyPetPosition();
+    requestAnimationFrame(petLoop);
+    renderCategoryBar();
+    renderShop();
+    updateMyOrderBadge();
+  </script>
+</body>
+</html>
