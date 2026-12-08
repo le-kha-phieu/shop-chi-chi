@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  background-color: #fdf8f2;
+  color: #4a3525;
+  transition: background 0.8s ease;
+}
+
+.season-spring {
+  background: linear-gradient(160deg, #fff7f5 0%, #fdf2ee 48%, #fbf5eb 100%);
+}
+.season-summer {
+  background: linear-gradient(160deg, #fffdf4 0%, #fdf6e6 50%, #fcebd9 100%);
+}
+.season-autumn {
+  background: linear-gradient(160deg, #fdf6ee 0%, #faece0 50%, #f5e2d0 100%);
+}
+.season-winter {
+  background: linear-gradient(160deg, #f6f9fc 0%, #f2f5f8 50%, #f8f3ed 100%);
+}
+
+.cute-card {
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid #eadbc8;
+  border-radius: 26px;
+  box-shadow: 0 10px 28px -12px rgba(74, 53, 37, 0.13);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.2s ease;
+}
+.cute-card:hover {
+  transform: translateY(-6px);
+  border-color: #f28444;
+  box-shadow: 0 20px 36px -14px rgba(242, 132, 68, 0.26);
+}
+
+.pill-btn {
+  border-radius: 9999px;
+  transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pill-btn:hover {
+  transform: translateY(-1.5px);
+}
+.pill-btn:active {
+  transform: scale(0.96);
+}
+
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: #dfcbb5;
+  border-radius: 9999px;
+}
+
+/* Excel Preview Table */
+.excel-sheet-table {
+  border-collapse: collapse;
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  font-size: 12px;
+  background: #fff;
+}
+.excel-sheet-table th,
+.excel-sheet-table td {
+  border: 1px solid #d4d4d8;
+  padding: 6px 10px;
+  white-space: nowrap;
+}
+.excel-col-letter {
+  background: #f4f4f5;
+  color: #52525b;
+  font-weight: 700;
+  text-align: center;
+  font-size: 11px;
+  user-select: none;
+}
+.excel-row-num {
+  background: #f4f4f5;
+  color: #52525b;
+  font-weight: 600;
+  text-align: center;
+  width: 38px;
+  user-select: none;
+}
+.excel-header-cell {
+  background: #fdece2;
+  color: #4a3525;
+  font-weight: 700;
+  border-bottom: 2px solid #d97736 !important;
+}
+.excel-total-cell {
+  background: #fff8f1;
+  color: #4a3525;
+  font-weight: 700;
+  border-top: 2px solid #d97736 !important;
+}
+
+/* Animated Thank-You Mascot */
+@keyframes mascotPopIn {
+  0% { transform: scale(0.4) translateY(20px) rotate(-8deg); opacity: 0; }
+  65% { transform: scale(1.08) translateY(-6px) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) translateY(0) rotate(0deg); opacity: 1; }
+}
+@keyframes mascotBounce {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+@keyframes bubblePop {
+  0% { transform: scale(0.85) translateY(6px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+.mascot-pop-in {
+  animation: mascotPopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.mascot-idle {
+  animation: mascotBounce 1.8s ease-in-out infinite;
+}
+.speech-bubble-anim {
+  animation: bubblePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+.speech-bubble-tail {
+  position: relative;
+}
+.speech-bubble-tail::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%) rotate(45deg);
+  width: 16px;
+  height: 16px;
+  background: #fffdf9;
+  border-right: 2px solid #f28444;
+  border-bottom: 2px solid #f28444;
+}
+
+/* Shiba Pet Animations */
+.shiba-sprite {
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: visible;
+}
+.shiba-sprite.face-left {
+  transform: scaleX(-1);
+}
+.shiba-sprite.is-held {
+  animation: shibaDangle 0.45s ease-in-out infinite alternate;
+}
+@keyframes shibaDangle {
+  0% { transform: rotate(-7deg) scale(1.06); }
+  100% { transform: rotate(7deg) scale(1.06); }
+}
+.shiba-sprite.face-left.is-held {
+  animation: shibaDangleLeft 0.45s ease-in-out infinite alternate;
+}
+@keyframes shibaDangleLeft {
+  0% { transform: scaleX(-1) rotate(-7deg) scale(1.06); }
+  100% { transform: scaleX(-1) rotate(7deg) scale(1.06); }
+}
+@keyframes shibaBob {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes petLegStrideA {
+  0% { transform: rotate(22deg) translateY(0px); }
+  25% { transform: rotate(0deg) translateY(-2.5px); }
+  50% { transform: rotate(-24deg) translateY(0px); }
+  75% { transform: rotate(2deg) translateY(-1px); }
+  100% { transform: rotate(22deg) translateY(0px); }
+}
+@keyframes petLegStrideB {
+  0% { transform: rotate(-24deg) translateY(0px); }
+  25% { transform: rotate(2deg) translateY(-1px); }
+  50% { transform: rotate(22deg) translateY(0px); }
+  75% { transform: rotate(0deg) translateY(-2.5px); }
+  100% { transform: rotate(-24deg) translateY(0px); }
+}
+@keyframes petPawDangle {
+  0%, 100% { transform: rotate(-10deg) translateY(1.5px); }
+  50% { transform: rotate(12deg) translateY(2px); }
+}
+@keyframes tailWag {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(18deg); }
+}
+@keyframes earWiggle {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+@keyframes shibaJump {
+  0% { transform: translateY(0) scale(1, 1); }
+  30% { transform: translateY(-24px) scale(0.95, 1.07); }
+  65% { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.shiba-body-bob { animation: shibaBob 0.36s ease-in-out infinite; }
+.shiba-hip-back { transform-origin: 24px 41px; animation: petLegStrideB 0.36s linear infinite; }
+.shiba-hip-front { transform-origin: 29px 41px; animation: petLegStrideA 0.36s linear infinite; }
+.shiba-shoulder-back { transform-origin: 45px 41px; animation: petLegStrideA 0.36s linear infinite; }
+.shiba-shoulder-front { transform-origin: 50px 41px; animation: petLegStrideB 0.36s linear infinite; }
+.shiba-sprite.is-held .shiba-hip-back,
+.shiba-sprite.is-held .shiba-shoulder-front { animation: petPawDangle 0.45s ease-in-out infinite alternate; }
+.shiba-sprite.is-held .shiba-hip-front,
+.shiba-sprite.is-held .shiba-shoulder-back { animation: petPawDangle 0.45s ease-in-out infinite alternate-reverse; }
+.shiba-tail { transform-origin: 17px 36px; animation: tailWag 0.32s ease-in-out infinite; }
+.shiba-ear { transform-origin: 51px 18px; animation: earWiggle 0.6s ease-in-out infinite; }
+.shiba-jumping { animation: shibaJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }

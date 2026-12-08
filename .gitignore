@@ -1,4 +1,10 @@
+node_modules
+.next
+out
+.env
+.env.local
+.env.*.local
+data/local-db.json
 .DS_Store
 Thumbs.db
-desktop.ini
 *.log
