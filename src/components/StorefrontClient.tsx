@@ -179,12 +179,18 @@ export default function StorefrontClient({
   }, []);
 
   const categories = useMemo(() => {
-    const set = new Set<string>(['Tất cả', 'Gốm sứ', 'Đồ gỗ & Decor', 'Phụ kiện', 'Thơm phòng']);
+    const set = new Set<string>(['Tất cả']);
     products.forEach((p) => {
       if (p.category?.trim()) set.add(p.category.trim());
     });
     return Array.from(set);
   }, [products]);
+
+  useEffect(() => {
+    if (category !== 'Tất cả' && !categories.includes(category)) {
+      setCategory('Tất cả');
+    }
+  }, [category, categories]);
 
   const filteredProducts = useMemo(() => {
     const kw = search.trim().toLowerCase();
