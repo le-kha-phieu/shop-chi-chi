@@ -5,14 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import SeasonCanvas from '@/components/SeasonCanvas';
 import ShibaPet from '@/components/ShibaPet';
 import { ANIMAL_MASCOTS, FUNNY_THANK_YOUS, type AnimalMascot, type ThankYouQuote } from '@/lib/mascots';
-import { formatVND, type Order, type Product, type Season } from '@/lib/types';
-
-const SEASON_LABELS: Record<Season, string> = {
-  spring: '🌸 Không khí Mùa Xuân · Đặt đơn nhanh',
-  summer: '☀️ Không khí Mùa Hạ · Đặt đơn nhanh',
-  autumn: '🍁 Không khí Mùa Thu · Đặt đơn nhanh',
-  winter: '❄️ Không khí Mùa Đông · Đặt đơn nhanh',
-};
+import { formatVND, type Order, type Product, type ShopSettings } from '@/lib/types';
 
 const MY_ORDERS_KEY = 'chichi_my_recent_orders_v1';
 
@@ -30,13 +23,14 @@ interface ConfettiPiece {
 
 export default function StorefrontClient({
   initialProducts,
-  initialSeason,
+  initialSettings,
 }: {
   initialProducts: Product[];
-  initialSeason: Season;
+  initialSettings: ShopSettings;
 }) {
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [season, setSeason] = useState<Season>(initialSeason);
+  const [settings, setSettings] = useState<ShopSettings>(initialSettings);
+  const season = settings.season;
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('Tất cả');
   const [sort, setSort] = useState<'default' | 'price-asc' | 'price-desc'>('default');
@@ -100,7 +94,7 @@ export default function StorefrontClient({
         }
         if (sRes.ok) {
           const data = await sRes.json();
-          if (data.settings?.season) setSeason(data.settings.season);
+          if (data.settings) setSettings(data.settings);
         }
       } catch {
         // ignore network hiccup
@@ -287,8 +281,24 @@ export default function StorefrontClient({
       ? selectedProd.images
       : ['https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=1200&q=85'];
 
+  const wrapperBgClass = settings.bgType === 'season' ? `season-${season}` : '';
+  const wrapperBgStyle: React.CSSProperties =
+    settings.bgType === 'color'
+      ? { backgroundColor: settings.bgColor || '#FDF8F2' }
+      : settings.bgType === 'image' && settings.bgImage
+      ? {
+          backgroundImage: `linear-gradient(rgba(253, 248, 242, 0.45), rgba(253, 248, 242, 0.55)), url(${settings.bgImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundAttachment: 'fixed',
+        }
+      : {};
+
   return (
-    <div className={`min-h-screen flex flex-col pb-20 season-${season}`}>
+    <div
+      style={wrapperBgStyle}
+      className={`min-h-screen flex flex-col ${wrapperBgClass}`}
+    >
       <SeasonCanvas season={season} />
       <canvas ref={confettiRef} className="fixed inset-0 w-screen h-screen pointer-events-none z-[80]" />
 
@@ -301,12 +311,9 @@ export default function StorefrontClient({
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 4l9 6.5M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 20v-6h5v6" />
               </svg>
             </div>
-            <div>
-              <span className="font-display font-bold text-lg text-cocoa block leading-none tracking-tight">
-                Tiệm Nhỏ Chi Chi
-              </span>
-              <span className="text-[11px] font-semibold text-cocoaMuted">{SEASON_LABELS[season]}</span>
-            </div>
+            <span className="font-display font-bold text-lg text-cocoa leading-none tracking-tight">
+              {settings.shopName}
+            </span>
           </Link>
           <div className="flex items-center gap-2">
             <button
@@ -331,22 +338,26 @@ export default function StorefrontClient({
       </header>
 
       {/* Main */}
-      <main className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 py-7 flex-1">
+      <main className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-7 pb-12 flex-1">
         {/* Hero */}
         <section className="bg-cardbg/92 backdrop-blur-md border border-latte rounded-[32px] p-6 sm:p-9 mb-8 text-center relative overflow-hidden shadow-sm">
           <div className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-apricotSoft/60 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-20 -right-16 w-56 h-56 rounded-full bg-[#FDE68A]/35 blur-2xl" />
 
           <div className="relative z-10">
-            <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-apricotSoft text-apricot text-xs font-bold mb-3.5 border border-apricot/20">
-              <span>🐾</span> Không cần thanh toán online · Bấm vào ảnh để phóng to sắc nét
-            </div>
+            {settings.heroBadge && (
+              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-apricotSoft text-apricot text-xs font-bold mb-3.5 border border-apricot/20">
+                <span>🐾</span> {settings.heroBadge}
+              </div>
+            )}
             <h1 className="font-display text-2xl sm:text-4xl font-bold text-cocoa tracking-tight">
-              Góc nhỏ đồ xinh ấm áp cho tổ ấm của bạn
+              {settings.heroTitle}
             </h1>
-            <p className="text-sm text-cocoaMuted mt-2.5 max-w-xl mx-auto leading-relaxed">
-              Chọn món đồ bạn thích, xem đủ góc ảnh gốc toàn màn hình và đặt đơn siêu gọn — chốt đơn xong còn có bé thú cưng ra gửi lời cảm ơn cực đáng yêu nữa nha!
-            </p>
+            {settings.heroSubtitle && (
+              <p className="text-sm text-cocoaMuted mt-2.5 max-w-xl mx-auto leading-relaxed">
+                {settings.heroSubtitle}
+              </p>
+            )}
 
             {/* Search + Sort */}
             <div className="max-w-2xl mx-auto mt-6 flex flex-col sm:flex-row gap-2.5">
@@ -355,7 +366,7 @@ export default function StorefrontClient({
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Tìm kiếm cốc gốm, khay gỗ, đèn ngủ, nến thơm..."
+                  placeholder={settings.searchPlaceholder}
                   className="w-full pl-11 pr-9 py-3 text-sm bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot focus:ring-2 focus:ring-apricot/15 transition placeholder:text-cocoaMuted/70"
                 />
                 <svg className="w-4 h-4 text-cocoaMuted absolute left-4 top-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
@@ -418,9 +429,11 @@ export default function StorefrontClient({
                   ↺ Về góc cũ
                 </button>
               )}
-              <span className="text-[11px] font-semibold text-cocoaMuted bg-cream/80 border border-latte/80 px-3 py-1.5 rounded-full">
-                ✨ Kiểm tra hàng thoải mái khi nhận
-              </span>
+              {settings.trustHighlight && (
+                <span className="text-[11px] font-semibold text-cocoaMuted bg-cream/80 border border-latte/80 px-3 py-1.5 rounded-full">
+                  {settings.trustHighlight}
+                </span>
+              )}
             </div>
           </div>
         </section>
@@ -494,17 +507,23 @@ export default function StorefrontClient({
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 mt-10 border-t border-latte/80 bg-cardbg/75 backdrop-blur-sm">
+      <footer className="relative z-10 mt-auto border-t border-latte/80 bg-cardbg/85 backdrop-blur-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-cocoaMuted">
           <div className="flex items-center gap-2">
-            <span className="font-display font-bold text-cocoa">Tiệm Nhỏ Chi Chi</span>
-            <span>·</span>
-            <span>Đồ xinh thủ công & decor ấm áp mỗi ngày 🧡</span>
+            <span className="font-display font-bold text-cocoa">{settings.shopName}</span>
+            {settings.footerTagline && (
+              <>
+                <span>·</span>
+                <span>{settings.footerTagline}</span>
+              </>
+            )}
           </div>
           <div className="flex items-center gap-4">
-            <span>
-              Hotline xác nhận đơn: <strong className="text-cocoa">0901 234 567</strong>
-            </span>
+            {settings.hotline && (
+              <span>
+                Hotline xác nhận đơn: <strong className="text-cocoa">{settings.hotline}</strong>
+              </span>
+            )}
             <Link href="/admin" className="font-bold text-apricot hover:underline">
               Trang quản trị →
             </Link>
@@ -515,6 +534,7 @@ export default function StorefrontClient({
       {/* Draggable Shiba Pet */}
       <ShibaPet
         visible={petVisible}
+        quotes={settings.petQuotes}
         cheerMessage={petCheer.msg}
         cheerSeq={petCheer.seq}
         resetSeq={petResetSeq}

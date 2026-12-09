@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Pool } from 'pg';
-import type { Order, OrderStatus, Product, Season, ShopSettings } from './types';
+import { DEFAULT_SETTINGS, type BackgroundType, type Order, type OrderStatus, type Product, type Season, type ShopSettings } from './types';
 
 const DEFAULT_PRODUCTS: Product[] = [
   {
@@ -201,7 +201,7 @@ function readLocalStore(): LocalStore {
   const initial: LocalStore = {
     products: DEFAULT_PRODUCTS,
     orders: [],
-    settings: { season: 'spring' },
+    settings: { ...DEFAULT_SETTINGS },
   };
   writeLocalStore(initial);
   return initial;
@@ -455,30 +455,83 @@ export async function deleteOrder(id: string): Promise<boolean> {
 }
 
 // ================= SETTINGS =================
+function normalizeSettings(partial: Partial<ShopSettings>): ShopSettings {
+  const season: Season = ['spring', 'summer', 'autumn', 'winter'].includes(String(partial.season))
+    ? (partial.season as Season)
+    : DEFAULT_SETTINGS.season;
+  const bgType: BackgroundType = ['season', 'color', 'image'].includes(String(partial.bgType))
+    ? (partial.bgType as BackgroundType)
+    : DEFAULT_SETTINGS.bgType;
+  const petQuotes = Array.isArray(partial.petQuotes)
+    ? partial.petQuotes.map((q) => String(q || '').trim()).filter(Boolean)
+    : DEFAULT_SETTINGS.petQuotes;
+
+  return {
+    season,
+    shopName: typeof partial.shopName === 'string' && partial.shopName.trim() ? partial.shopName.trim() : DEFAULT_SETTINGS.shopName,
+    heroBadge: typeof partial.heroBadge === 'string' ? partial.heroBadge.trim() : DEFAULT_SETTINGS.heroBadge,
+    heroTitle: typeof partial.heroTitle === 'string' && partial.heroTitle.trim() ? partial.heroTitle.trim() : DEFAULT_SETTINGS.heroTitle,
+    heroSubtitle: typeof partial.heroSubtitle === 'string' ? partial.heroSubtitle.trim() : DEFAULT_SETTINGS.heroSubtitle,
+    searchPlaceholder:
+      typeof partial.searchPlaceholder === 'string' && partial.searchPlaceholder.trim()
+        ? partial.searchPlaceholder.trim()
+        : DEFAULT_SETTINGS.searchPlaceholder,
+    trustHighlight: typeof partial.trustHighlight === 'string' ? partial.trustHighlight.trim() : DEFAULT_SETTINGS.trustHighlight,
+    footerTagline: typeof partial.footerTagline === 'string' ? partial.footerTagline.trim() : DEFAULT_SETTINGS.footerTagline,
+    hotline: typeof partial.hotline === 'string' ? partial.hotline.trim() : DEFAULT_SETTINGS.hotline,
+    petQuotes: petQuotes.length ? petQuotes : DEFAULT_SETTINGS.petQuotes,
+    bgType,
+    bgColor: typeof partial.bgColor === 'string' && partial.bgColor.trim() ? partial.bgColor.trim() : DEFAULT_SETTINGS.bgColor,
+    bgImage: typeof partial.bgImage === 'string' ? partial.bgImage.trim() : '',
+  };
+}
+
 export async function getSettings(): Promise<ShopSettings> {
   if (isPostgresConfigured()) {
     await ensurePgSchema();
-    const { rows } = await getPool().query(`SELECT value FROM shop_settings WHERE key = 'season'`);
-    const val = rows[0]?.value;
-    const season: Season = ['spring', 'summer', 'autumn', 'winter'].includes(val) ? val : 'spring';
-    return { season };
+    const { rows } = await getPool().query(`SELECT key, value FROM shop_settings`);
+    const map = new Map<string, string>();
+    rows.forEach((r) => map.set(r.key, r.value));
+
+    let extra: Partial<ShopSettings> = {};
+    const configJson = map.get('config');
+    if (configJson) {
+      try {
+        extra = JSON.parse(configJson) as Partial<ShopSettings>;
+      } catch {
+        extra = {};
+      }
+    }
+    const seasonFromKey = map.get('season') as Season | undefined;
+    return normalizeSettings({
+      ...extra,
+      season: (extra.season || seasonFromKey || DEFAULT_SETTINGS.season) as Season,
+    });
   }
-  return readLocalStore().settings;
+  return normalizeSettings(readLocalStore().settings || {});
 }
 
-export async function updateSeason(season: Season): Promise<ShopSettings> {
-  const valid: Season = ['spring', 'summer', 'autumn', 'winter'].includes(season) ? season : 'spring';
+export async function updateSettings(patch: Partial<ShopSettings>): Promise<ShopSettings> {
+  const current = await getSettings();
+  const next = normalizeSettings({ ...current, ...patch });
+
   if (isPostgresConfigured()) {
     await ensurePgSchema();
     await getPool().query(
       `INSERT INTO shop_settings (key, value) VALUES ('season', $1)
        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
-      [valid]
+      [next.season]
     );
-    return { season: valid };
+    await getPool().query(
+      `INSERT INTO shop_settings (key, value) VALUES ('config', $1)
+       ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`,
+      [JSON.stringify(next)]
+    );
+    return next;
   }
+
   const store = readLocalStore();
-  store.settings.season = valid;
+  store.settings = next;
   writeLocalStore(store);
-  return store.settings;
+  return next;
 }

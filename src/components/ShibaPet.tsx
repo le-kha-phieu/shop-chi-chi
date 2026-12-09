@@ -2,32 +2,31 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const PET_QUOTES = [
-  'Gâu gâu! Chào bạn nha 🧡',
-  'Kéo thả bế mình đi chơi được đó! 🐾',
-  'Đặt đơn xong có bạn thú ra cảm ơn nha 🎉',
-  'Bấm vào ảnh sản phẩm để xem full gốc 🔍',
-  'Không cần thanh toán trước đâu nè ✨',
-  'Chúc bạn một ngày thật ấm áp ☕',
-];
+import { DEFAULT_SETTINGS } from '@/lib/types';
 
 const PET_POS_KEY = 'cute_warm_pet_pos_v2';
 
 export default function ShibaPet({
   visible,
+  quotes,
   cheerMessage,
   cheerSeq,
   resetSeq,
   onCustomYChange,
 }: {
   visible: boolean;
+  quotes?: string[];
   cheerMessage: string;
   cheerSeq: number;
   resetSeq: number;
   onCustomYChange: (hasCustom: boolean) => void;
 }) {
+  const activeQuotes = quotes && quotes.length > 0 ? quotes : DEFAULT_SETTINGS.petQuotes;
+  const quotesRef = useRef<string[]>(activeQuotes);
+  quotesRef.current = activeQuotes;
+
   const actorRef = useRef<HTMLDivElement | null>(null);
-  const [bubble, setBubble] = useState(PET_QUOTES[0]);
+  const [bubble, setBubble] = useState(activeQuotes[0]);
   const [facingLeft, setFacingLeft] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
   const [jumping, setJumping] = useState(false);
@@ -110,8 +109,9 @@ export default function ShibaPet({
       st.isDragging = false;
       setIsHeld(false);
       if (!st.hasMoved) {
-        quoteIdxRef.current = (quoteIdxRef.current + 1) % PET_QUOTES.length;
-        setBubble(PET_QUOTES[quoteIdxRef.current]);
+        const list = quotesRef.current;
+        quoteIdxRef.current = (quoteIdxRef.current + 1) % list.length;
+        setBubble(list[quoteIdxRef.current]);
         setJumping(false);
         setTimeout(() => setJumping(true), 10);
       } else {
@@ -146,8 +146,9 @@ export default function ShibaPet({
 
     const timer = setInterval(() => {
       if (!visible || st.isDragging) return;
-      quoteIdxRef.current = (quoteIdxRef.current + 1) % PET_QUOTES.length;
-      setBubble(PET_QUOTES[quoteIdxRef.current]);
+      const list = quotesRef.current;
+      quoteIdxRef.current = (quoteIdxRef.current + 1) % list.length;
+      setBubble(list[quoteIdxRef.current]);
     }, 6500);
 
     return () => {

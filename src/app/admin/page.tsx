@@ -3,7 +3,25 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import * as XLSX from 'xlsx';
-import { formatVND, type Order, type OrderStatus, type Product, type Season } from '@/lib/types';
+import {
+  DEFAULT_SETTINGS,
+  formatVND,
+  type BackgroundType,
+  type Order,
+  type OrderStatus,
+  type Product,
+  type Season,
+  type ShopSettings,
+} from '@/lib/types';
+
+const PRESET_BG_COLORS = [
+  { name: 'Kem ấm', hex: '#FDF8F2' },
+  { name: 'Hồng phấn', hex: '#FFF1F2' },
+  { name: 'Vàng bơ', hex: '#FEFCE8' },
+  { name: 'Xanh mint', hex: '#ECFDF5' },
+  { name: 'Xanh mây', hex: '#F0F9FF' },
+  { name: 'Tím dịu', hex: '#F5F3FF' },
+];
 
 interface ExcelPreviewData {
   headers: string[];
@@ -42,10 +60,14 @@ export default function AdminPage() {
   const [loggingIn, setLoggingIn] = useState(false);
 
   // Dashboard state
-  const [tab, setTab] = useState<'orders' | 'products'>('orders');
+  const [tab, setTab] = useState<'orders' | 'products' | 'settings'>('orders');
   const [products, setProducts] = useState<Product[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [season, setSeason] = useState<Season>('spring');
+  const [settingsForm, setSettingsForm] = useState<ShopSettings>(DEFAULT_SETTINGS);
+  const [petQuotesText, setPetQuotesText] = useState(DEFAULT_SETTINGS.petQuotes.join('\n'));
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
   const [loadingData, setLoadingData] = useState(false);
 
   // Order filters
@@ -94,7 +116,12 @@ export default function AdminPage() {
       }
       if (sRes.ok) {
         const sData = await sRes.json();
-        if (sData.settings?.season) setSeason(sData.settings.season);
+        if (sData.settings) {
+          const loaded: ShopSettings = { ...DEFAULT_SETTINGS, ...sData.settings };
+          setSeason(loaded.season);
+          setSettingsForm(loaded);
+          setPetQuotesText((loaded.petQuotes || DEFAULT_SETTINGS.petQuotes).join('\n'));
+        }
       }
     } finally {
       setLoadingData(false);
@@ -153,11 +180,75 @@ export default function AdminPage() {
 
   const handleSetSeason = async (nextSeason: Season) => {
     setSeason(nextSeason);
+    setSettingsForm((prev) => ({ ...prev, season: nextSeason }));
     await fetch('/api/settings', {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ season: nextSeason }),
     });
+  };
+
+  const handleBgImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 1600;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d')?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        setSettingsForm((prev) => ({ ...prev, bgType: 'image', bgImage: dataUrl }));
+      };
+      img.src = String(ev.target?.result || '');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingSettings(true);
+    setSettingsSavedMsg('');
+    try {
+      const parsedQuotes = petQuotesText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+      const payload: ShopSettings = {
+        ...settingsForm,
+        season,
+        petQuotes: parsedQuotes.length ? parsedQuotes : DEFAULT_SETTINGS.petQuotes,
+      };
+      const res = await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.settings) {
+          setSettingsForm(data.settings);
+          setPetQuotesText((data.settings.petQuotes || []).join('\n'));
+        }
+        setSettingsSavedMsg('Đã lưu cài đặt giao diện & nội dung! Khách truy cập sẽ thấy ngay ✨');
+        setTimeout(() => setSettingsSavedMsg(''), 4000);
+      } else {
+        alert('Không thể lưu cài đặt, bạn thử lại nhé!');
+      }
+    } finally {
+      setSavingSettings(false);
+    }
+  };
+
+  const handleResetSettingsDefault = () => {
+    if (!confirm('Khôi phục toàn bộ nội dung chữ, câu nói bé cún và nền về mặc định?')) return;
+    setSettingsForm({ ...DEFAULT_SETTINGS, season });
+    setPetQuotesText(DEFAULT_SETTINGS.petQuotes.join('\n'));
   };
 
   const handleUpdateOrderStatus = async (id: string, status: OrderStatus) => {
@@ -529,11 +620,11 @@ export default function AdminPage() {
 
             {/* Tabs & Actions */}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex bg-cardbg border border-latte p-1 rounded-full">
+              <div className="inline-flex flex-wrap bg-cardbg border border-latte p-1 rounded-full gap-1">
                 <button
                   type="button"
                   onClick={() => setTab('orders')}
-                  className={`pill-btn px-5 py-2 text-xs font-bold ${
+                  className={`pill-btn px-4 sm:px-5 py-2 text-xs font-bold ${
                     tab === 'orders' ? 'bg-apricot text-white' : 'text-cocoaMuted hover:text-cocoa'
                   }`}
                 >
@@ -542,11 +633,20 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => setTab('products')}
-                  className={`pill-btn px-5 py-2 text-xs font-bold ${
+                  className={`pill-btn px-4 sm:px-5 py-2 text-xs font-bold ${
                     tab === 'products' ? 'bg-apricot text-white' : 'text-cocoaMuted hover:text-cocoa'
                   }`}
                 >
                   Quản lý Sản phẩm
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTab('settings')}
+                  className={`pill-btn px-4 sm:px-5 py-2 text-xs font-bold ${
+                    tab === 'settings' ? 'bg-apricot text-white' : 'text-cocoaMuted hover:text-cocoa'
+                  }`}
+                >
+                  🎨 Giao diện & Nội dung
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -762,7 +862,7 @@ export default function AdminPage() {
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : tab === 'products' ? (
               /* Products Tab */
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 {products.length === 0 ? (
@@ -828,6 +928,266 @@ export default function AdminPage() {
                   })
                 )}
               </div>
+            ) : (
+              /* Settings Tab: Customizable Texts, Shiba Quotes & Background */
+              <form onSubmit={handleSaveSettings} className="space-y-6">
+                {/* 1. Nội dung chữ trên màn hình */}
+                <div className="bg-cardbg border border-latte rounded-[26px] p-5 sm:p-6 shadow-sm space-y-4">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-apricot block">
+                      Tùy chỉnh nội dung hiển thị
+                    </span>
+                    <h3 className="font-display font-bold text-base text-cocoa">
+                      Chữ tiêu đề, mô tả trang chủ & Footer
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-cocoa mb-1">Tên cửa hàng (Header & Footer)</label>
+                      <input
+                        type="text"
+                        required
+                        value={settingsForm.shopName}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, shopName: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-cocoa mb-1">Số Hotline (Footer)</label>
+                      <input
+                        type="text"
+                        value={settingsForm.hotline}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, hotline: e.target.value }))}
+                        placeholder="VD: 0901 234 567"
+                        className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-cocoa mb-1">
+                      Dòng nhãn nhỏ phía trên tiêu đề (để trống nếu muốn ẩn)
+                    </label>
+                    <input
+                      type="text"
+                      value={settingsForm.heroBadge}
+                      onChange={(e) => setSettingsForm((p) => ({ ...p, heroBadge: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-cocoa mb-1">Tiêu đề chính lớn trên trang chủ</label>
+                    <input
+                      type="text"
+                      required
+                      value={settingsForm.heroTitle}
+                      onChange={(e) => setSettingsForm((p) => ({ ...p, heroTitle: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-cocoa mb-1">Mô tả ngắn dưới tiêu đề</label>
+                    <textarea
+                      rows={2}
+                      value={settingsForm.heroSubtitle}
+                      onChange={(e) => setSettingsForm((p) => ({ ...p, heroSubtitle: e.target.value }))}
+                      className="w-full px-3.5 py-2 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-cocoa mb-1">Chữ gợi ý trong ô tìm kiếm</label>
+                      <input
+                        type="text"
+                        value={settingsForm.searchPlaceholder}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, searchPlaceholder: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-cocoa mb-1">
+                        Dòng cam kết nhỏ (cạnh nút Bé Cún)
+                      </label>
+                      <input
+                        type="text"
+                        value={settingsForm.trustHighlight}
+                        onChange={(e) => setSettingsForm((p) => ({ ...p, trustHighlight: e.target.value }))}
+                        className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-cocoa mb-1">Dòng giới thiệu ngắn ở Footer</label>
+                    <input
+                      type="text"
+                      value={settingsForm.footerTagline}
+                      onChange={(e) => setSettingsForm((p) => ({ ...p, footerTagline: e.target.value }))}
+                      className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                    />
+                  </div>
+                </div>
+
+                {/* 2. Câu nói của Bé Cún Shiba */}
+                <div className="bg-cardbg border border-latte rounded-[26px] p-5 sm:p-6 shadow-sm space-y-3">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-apricot block">
+                      Bé Cún Shiba chạy trên màn hình
+                    </span>
+                    <h3 className="font-display font-bold text-base text-cocoa">
+                      Danh sách câu nói của Bé Cún (mỗi dòng 1 câu)
+                    </h3>
+                    <p className="text-xs text-cocoaMuted mt-0.5">
+                      Bé Cún sẽ tự động đổi lần lượt các câu này sau mỗi vài giây hoặc khi khách chạm vào bé.
+                    </p>
+                  </div>
+                  <textarea
+                    rows={6}
+                    value={petQuotesText}
+                    onChange={(e) => setPetQuotesText(e.target.value)}
+                    placeholder="Gâu gâu! Chào bạn nha 🧡&#10;Hôm nay có nhiều món xinh lắm đó!"
+                    className="w-full px-4 py-3 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot leading-relaxed"
+                  />
+                </div>
+
+                {/* 3. Màu nền hoặc Ảnh nền Background */}
+                <div className="bg-cardbg border border-latte rounded-[26px] p-5 sm:p-6 shadow-sm space-y-4">
+                  <div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-apricot block">
+                      Hình nền / Màu nền trang khách
+                    </span>
+                    <h3 className="font-display font-bold text-base text-cocoa">
+                      Chọn kiểu nền Background cho cửa hàng
+                    </h3>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        { id: 'season', label: '🌸 Nền chuyển sắc theo 4 mùa' },
+                        { id: 'color', label: '🎨 Chọn màu nền tùy ý' },
+                        { id: 'image', label: '🖼️ Dùng ảnh làm nền' },
+                      ] as { id: BackgroundType; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSettingsForm((p) => ({ ...p, bgType: opt.id }))}
+                        className={`pill-btn px-4 py-2 text-xs font-bold border ${
+                          settingsForm.bgType === opt.id
+                            ? 'bg-apricot text-white border-apricot shadow-sm'
+                            : 'bg-cream text-cocoa border-latte hover:border-apricot'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {settingsForm.bgType === 'color' && (
+                    <div className="bg-cream border border-latte rounded-2xl p-4 space-y-3">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <label className="flex items-center gap-2 text-xs font-bold text-cocoa">
+                          <span>Chọn mã màu:</span>
+                          <input
+                            type="color"
+                            value={settingsForm.bgColor || '#FDF8F2'}
+                            onChange={(e) => setSettingsForm((p) => ({ ...p, bgColor: e.target.value }))}
+                            className="w-10 h-10 rounded-xl border border-latte cursor-pointer bg-white p-0.5"
+                          />
+                        </label>
+                        <input
+                          type="text"
+                          value={settingsForm.bgColor}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, bgColor: e.target.value }))}
+                          className="w-28 px-3 py-1.5 text-xs font-bold bg-cardbg border border-latte rounded-full focus:outline-none focus:border-apricot"
+                        />
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-[11px] text-cocoaMuted font-bold">Màu gợi ý:</span>
+                        {PRESET_BG_COLORS.map((c) => (
+                          <button
+                            key={c.hex}
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, bgColor: c.hex }))}
+                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-cardbg border border-latte text-[11px] font-bold hover:border-apricot"
+                          >
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-cocoa/20"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            {c.name}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {settingsForm.bgType === 'image' && (
+                    <div className="bg-cream border border-latte rounded-2xl p-4 space-y-3">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <label className="pill-btn cursor-pointer px-4 py-2 bg-apricot hover:bg-apricotHover text-white text-xs font-bold">
+                          + Tải ảnh nền từ máy
+                          <input type="file" accept="image/*" onChange={handleBgImageUpload} className="hidden" />
+                        </label>
+                        <input
+                          type="url"
+                          value={settingsForm.bgImage.startsWith('data:') ? '' : settingsForm.bgImage}
+                          onChange={(e) => setSettingsForm((p) => ({ ...p, bgImage: e.target.value }))}
+                          placeholder="Hoặc dán đường link ảnh nền (https://...)"
+                          className="flex-1 min-w-[220px] px-3.5 py-2 text-xs bg-cardbg border border-latte rounded-full focus:outline-none focus:border-apricot"
+                        />
+                        {settingsForm.bgImage && (
+                          <button
+                            type="button"
+                            onClick={() => setSettingsForm((p) => ({ ...p, bgImage: '' }))}
+                            className="pill-btn px-3 py-2 bg-rose-50 text-rose-600 text-xs font-bold"
+                          >
+                            Xóa ảnh
+                          </button>
+                        )}
+                      </div>
+                      {settingsForm.bgImage && (
+                        <div className="relative h-40 rounded-2xl overflow-hidden border border-latte bg-white">
+                          <img src={settingsForm.bgImage} alt="Xem trước ảnh nền" className="w-full h-full object-cover" />
+                          <span className="absolute bottom-2 right-2 bg-cocoa/75 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">
+                            Xem trước ảnh nền
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Save Bar */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleResetSettingsDefault}
+                    className="pill-btn px-4 py-2.5 bg-cardbg border border-latte hover:border-cocoa text-cocoa text-xs font-bold"
+                  >
+                    ↺ Khôi phục mặc định
+                  </button>
+                  <div className="flex items-center gap-3">
+                    {settingsSavedMsg && (
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                        {settingsSavedMsg}
+                      </span>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={savingSettings}
+                      className="pill-btn px-7 py-3 bg-apricot hover:bg-apricotHover disabled:opacity-60 text-white font-bold text-sm shadow-md shadow-apricot/25"
+                    >
+                      {savingSettings ? 'Đang lưu...' : '💾 Lưu cài đặt giao diện'}
+                    </button>
+                  </div>
+                </div>
+              </form>
             )}
           </div>
         )}

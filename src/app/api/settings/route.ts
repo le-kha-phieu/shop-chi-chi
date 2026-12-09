@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAdminSession } from '@/lib/auth';
-import { getSettings, updateSeason } from '@/lib/db';
-import type { Season } from '@/lib/types';
+import { getSettings, updateSettings } from '@/lib/db';
+import { DEFAULT_SETTINGS, type ShopSettings } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -11,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ settings });
   } catch (err) {
     console.error('GET /api/settings error:', err);
-    return NextResponse.json({ settings: { season: 'spring' } });
+    return NextResponse.json({ settings: DEFAULT_SETTINGS });
   }
 }
 
@@ -20,12 +20,11 @@ export async function PUT(req: Request) {
     return NextResponse.json({ error: 'Chưa đăng nhập quản trị' }, { status: 401 });
   }
   try {
-    const body = await req.json();
-    const season = String(body?.season || 'spring') as Season;
-    const settings = await updateSeason(season);
+    const body = (await req.json()) as Partial<ShopSettings>;
+    const settings = await updateSettings(body || {});
     return NextResponse.json({ settings });
   } catch (err) {
     console.error('PUT /api/settings error:', err);
-    return NextResponse.json({ error: 'Không thể lưu cài đặt mùa' }, { status: 500 });
+    return NextResponse.json({ error: 'Không thể lưu cài đặt giao diện' }, { status: 500 });
   }
 }
