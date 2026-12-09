@@ -54,6 +54,13 @@ body {
   background: #dfcbb5;
   border-radius: 9999px;
 }
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
 
 /* Excel Preview Table */
 .excel-sheet-table {

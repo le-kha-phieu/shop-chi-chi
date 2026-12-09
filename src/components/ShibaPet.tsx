@@ -220,12 +220,12 @@ export default function ShibaPet({
           isHeld ? 'cursor-grabbing z-50 drop-shadow-xl' : 'cursor-grab z-40'
         }`}
       >
-        <div className="bg-cardbg border-[1.5px] border-latte text-cocoa text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap max-w-[320px] overflow-hidden text-ellipsis shadow-sm mb-1">
+        <div className="bg-cardbg border-[1.5px] border-latte text-cocoa text-[10px] sm:text-[11px] font-bold px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap max-w-[200px] sm:max-w-[320px] overflow-hidden text-ellipsis shadow-sm mb-1">
           {bubble}
         </div>
         <div className={jumping ? 'shiba-jumping' : ''} onAnimationEnd={() => setJumping(false)}>
           <svg
-            className={`shiba-sprite w-[74px] h-[64px] drop-shadow-sm ${facingLeft ? 'face-left' : ''} ${isHeld ? 'is-held' : ''}`}
+            className={`shiba-sprite w-[58px] h-[50px] sm:w-[74px] sm:h-[64px] drop-shadow-sm ${facingLeft ? 'face-left' : ''} ${isHeld ? 'is-held' : ''}`}
             viewBox="0 0 80 68"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"

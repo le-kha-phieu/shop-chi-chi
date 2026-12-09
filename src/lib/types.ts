@@ -47,7 +47,7 @@ export interface ShopSettings {
 
 export const DEFAULT_SETTINGS: ShopSettings = {
   season: 'spring',
-  shopName: 'Tiệm Nhỏ Chi Chi',
+  shopName: 'Tiệm nhỏ Chi Chi',
   heroBadge: 'Không cần thanh toán online · Bấm vào ảnh để phóng to sắc nét',
   heroTitle: 'Góc nhỏ đồ xinh ấm áp cho tổ ấm của bạn',
   heroSubtitle:

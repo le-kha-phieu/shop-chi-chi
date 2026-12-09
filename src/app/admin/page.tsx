@@ -461,24 +461,24 @@ export default function AdminPage() {
     <div className="min-h-screen flex flex-col bg-gradient-to-br from-[#FDF8F2] via-[#FBF3EA] to-[#F8EFE4]">
       {/* Header */}
       <header className="sticky top-0 z-30 bg-[#FFFDF9]/90 backdrop-blur-md border-b border-latte">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-apricotSoft to-[#FAD4BC] border border-latte flex items-center justify-center text-apricot font-bold shadow-sm">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-gradient-to-br from-apricotSoft to-[#FAD4BC] border border-latte flex items-center justify-center text-apricot font-bold shadow-sm">
               ⚙️
             </div>
-            <div>
-              <span className="font-display font-bold text-lg text-cocoa block leading-none">
-                Quản Trị Tiệm Nhỏ Chi Chi
+            <div className="min-w-0">
+              <span className="font-display font-bold text-sm sm:text-lg text-cocoa block leading-none truncate">
+                Quản Trị {settingsForm.shopName}
               </span>
-              <span className="text-[11px] font-semibold text-cocoaMuted">
-                {authenticated ? `Đang đăng nhập: ${adminEmailDisplay}` : 'Chọn nền 4 mùa · Sản phẩm 1–5 ảnh · Xuất Excel'}
+              <span className="text-[10px] sm:text-[11px] font-semibold text-cocoaMuted block truncate mt-0.5">
+                {authenticated ? adminEmailDisplay : 'Quản lý đơn hàng & giao diện'}
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {authenticated && (
               <span
-                className={`hidden sm:inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border ${
+                className={`hidden md:inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold border ${
                   databaseMode === 'postgres'
                     ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                     : 'bg-amber-50 text-amber-700 border-amber-200'
@@ -490,24 +490,25 @@ export default function AdminPage() {
             )}
             <Link
               href="/"
-              className="pill-btn px-4 py-2 text-xs font-bold bg-cardbg border border-latte text-cocoa hover:border-apricot hover:text-apricot"
+              className="pill-btn px-3 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold bg-cardbg border border-latte text-cocoa hover:border-apricot hover:text-apricot"
             >
-              ← Xem trang khách
+              <span className="sm:hidden">← Shop</span>
+              <span className="hidden sm:inline">← Xem trang khách</span>
             </Link>
             {authenticated && (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="pill-btn px-3.5 py-2 text-xs font-bold bg-apricotSoft text-apricot hover:bg-apricot hover:text-white"
+                className="pill-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold bg-apricotSoft text-apricot hover:bg-apricot hover:text-white"
               >
-                Đăng xuất
+                Thoát
               </button>
             )}
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 flex-1">
+      <main className="max-w-6xl mx-auto w-full px-3 sm:px-6 py-5 sm:py-8 flex-1">
         {!authChecked ? (
           <div className="text-center py-20 text-sm text-cocoaMuted">Đang kiểm tra phiên đăng nhập...</div>
         ) : !authenticated ? (
@@ -619,30 +620,30 @@ export default function AdminPage() {
             </div>
 
             {/* Tabs & Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex flex-wrap bg-cardbg border border-latte p-1 rounded-full gap-1">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex w-full sm:w-auto overflow-x-auto no-scrollbar bg-cardbg border border-latte p-1 rounded-full gap-1">
                 <button
                   type="button"
                   onClick={() => setTab('orders')}
-                  className={`pill-btn px-4 sm:px-5 py-2 text-xs font-bold ${
+                  className={`pill-btn shrink-0 whitespace-nowrap px-3.5 sm:px-5 py-2 text-xs font-bold ${
                     tab === 'orders' ? 'bg-apricot text-white' : 'text-cocoaMuted hover:text-cocoa'
                   }`}
                 >
-                  Đơn hàng & Xuất Excel
+                  Đơn hàng & Excel
                 </button>
                 <button
                   type="button"
                   onClick={() => setTab('products')}
-                  className={`pill-btn px-4 sm:px-5 py-2 text-xs font-bold ${
+                  className={`pill-btn shrink-0 whitespace-nowrap px-3.5 sm:px-5 py-2 text-xs font-bold ${
                     tab === 'products' ? 'bg-apricot text-white' : 'text-cocoaMuted hover:text-cocoa'
                   }`}
                 >
-                  Quản lý Sản phẩm
+                  Sản phẩm
                 </button>
                 <button
                   type="button"
                   onClick={() => setTab('settings')}
-                  className={`pill-btn px-4 sm:px-5 py-2 text-xs font-bold ${
+                  className={`pill-btn shrink-0 whitespace-nowrap px-3.5 sm:px-5 py-2 text-xs font-bold ${
                     tab === 'settings' ? 'bg-apricot text-white' : 'text-cocoaMuted hover:text-cocoa'
                   }`}
                 >
@@ -753,24 +754,24 @@ export default function AdminPage() {
                   </div>
                 </div>
 
-                {/* Orders Table */}
+                {/* Orders Table (Desktop) & Card List (Mobile) */}
                 <div className="bg-cardbg border border-latte rounded-[26px] overflow-hidden shadow-sm">
-                  <div className="px-6 py-4 border-b border-latte flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="px-4 sm:px-6 py-4 border-b border-latte flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <h3 className="font-display font-bold text-base text-cocoa">
                       Danh sách đơn hàng ({filteredOrders.length})
                     </h3>
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
                       <input
                         type="text"
                         value={orderSearch}
                         onChange={(e) => setOrderSearch(e.target.value)}
                         placeholder="Tìm mã đơn, tên, SĐT..."
-                        className="px-3.5 py-1.5 text-xs bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot w-44 sm:w-52"
+                        className="col-span-2 px-3.5 py-2 sm:py-1.5 text-sm sm:text-xs bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot w-full sm:w-52"
                       />
                       <select
                         value={filterStatus}
                         onChange={(e) => setFilterStatus(e.target.value)}
-                        className="px-3.5 py-1.5 text-xs bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot"
+                        className="px-3 py-2 sm:py-1.5 text-xs bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot w-full sm:w-auto"
                       >
                         <option value="ALL">Tất cả trạng thái</option>
                         {ORDER_STATUSES.map((s) => (
@@ -782,7 +783,7 @@ export default function AdminPage() {
                       <select
                         value={filterProd}
                         onChange={(e) => setFilterProd(e.target.value)}
-                        className="px-3.5 py-1.5 text-xs bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot"
+                        className="px-3 py-2 sm:py-1.5 text-xs bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot w-full sm:w-auto"
                       >
                         <option value="ALL">Tất cả sản phẩm</option>
                         {products.map((p) => (
@@ -793,7 +794,59 @@ export default function AdminPage() {
                       </select>
                     </div>
                   </div>
-                  <div className="overflow-x-auto max-h-[540px] custom-scroll">
+
+                  {/* Mobile Card List */}
+                  <div className="md:hidden divide-y divide-latte/70">
+                    {filteredOrders.length === 0 ? (
+                      <div className="py-10 text-center text-xs text-cocoaMuted">
+                        Chưa có đơn hàng nào khớp bộ lọc.
+                      </div>
+                    ) : (
+                      filteredOrders.map((o) => (
+                        <div key={o.id} className="p-4 space-y-2 text-xs">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-extrabold text-apricot">{o.id}</span>
+                            <span className="font-extrabold text-sm text-cocoa">{formatVND(o.totalPrice)}</span>
+                          </div>
+                          <div className="font-bold text-cocoa">
+                            {o.productName} <span className="text-cocoaMuted font-normal">× {o.quantity}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-cocoaMuted">
+                            <span className="font-bold text-cocoa">{o.customerName}</span>
+                            <a href={`tel:${o.customerPhone}`} className="text-apricot font-bold underline">
+                              {o.customerPhone}
+                            </a>
+                          </div>
+                          {o.note && <p className="text-[11px] text-cocoaMuted bg-cream rounded-xl px-2.5 py-1.5">📝 {o.note}</p>}
+                          <div className="flex items-center justify-between pt-1">
+                            <select
+                              value={o.status}
+                              onChange={(e) => handleUpdateOrderStatus(o.id, e.target.value as OrderStatus)}
+                              className={`px-3 py-1.5 rounded-full border font-bold text-xs cursor-pointer ${getStatusStyle(
+                                o.status
+                              )}`}
+                            >
+                              {ORDER_STATUSES.map((s) => (
+                                <option key={s} value={s}>
+                                  {s}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteOrder(o.id)}
+                              className="px-3 py-1 rounded-full bg-rose-50 text-rose-600 font-bold text-xs"
+                            >
+                              Xóa
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+
+                  {/* Desktop Table */}
+                  <div className="hidden md:block overflow-x-auto max-h-[540px] custom-scroll">
                     <table className="w-full text-left text-xs">
                       <thead className="bg-cream border-b border-latte text-cocoaMuted font-bold sticky top-0 z-10">
                         <tr>

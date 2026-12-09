@@ -304,22 +304,22 @@ export default function StorefrontClient({
 
       {/* Header */}
       <header className="sticky top-0 z-30 bg-[#FFFDF9]/85 backdrop-blur-md border-b border-latte/90">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-apricotSoft to-[#FAD4BC] border border-latte flex items-center justify-center text-apricot shadow-sm group-hover:scale-105 transition">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+        <div className="max-w-6xl mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-2xl bg-gradient-to-br from-apricotSoft to-[#FAD4BC] border border-latte flex items-center justify-center text-apricot shadow-sm group-hover:scale-105 transition">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 4l9 6.5M5 9.5V19a1 1 0 001 1h12a1 1 0 001-1V9.5M9.5 20v-6h5v6" />
               </svg>
             </div>
-            <span className="font-display font-bold text-lg text-cocoa leading-none tracking-tight">
+            <span className="font-display font-bold text-base sm:text-lg text-cocoa leading-none tracking-tight truncate">
               {settings.shopName}
             </span>
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setMyOrdersOpen(true)}
-              className="pill-btn px-3.5 py-2 text-xs font-bold bg-apricotSoft/80 border border-apricot/25 text-apricot hover:bg-apricot hover:text-white flex items-center gap-1.5"
+              className="pill-btn px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs font-bold bg-apricotSoft/80 border border-apricot/25 text-apricot hover:bg-apricot hover:text-white flex items-center gap-1.5"
             >
               <span>🧾</span>
               <span className="hidden sm:inline">Đơn đã đặt</span>
@@ -329,7 +329,7 @@ export default function StorefrontClient({
             </button>
             <Link
               href="/admin"
-              className="pill-btn px-4 py-2 text-xs font-bold bg-cardbg border border-latte text-cocoa hover:border-apricot hover:text-apricot"
+              className="pill-btn px-3 sm:px-4 py-1.5 sm:py-2 text-xs font-bold bg-cardbg border border-latte text-cocoa hover:border-apricot hover:text-apricot"
             >
               Quản trị
             </Link>
@@ -338,38 +338,38 @@ export default function StorefrontClient({
       </header>
 
       {/* Main */}
-      <main className="relative z-10 max-w-6xl mx-auto w-full px-4 sm:px-6 pt-7 pb-12 flex-1">
+      <main className="relative z-10 max-w-6xl mx-auto w-full px-3 sm:px-6 pt-4 sm:pt-7 pb-10 sm:pb-12 flex-1">
         {/* Hero */}
-        <section className="bg-cardbg/92 backdrop-blur-md border border-latte rounded-[32px] p-6 sm:p-9 mb-8 text-center relative overflow-hidden shadow-sm">
+        <section className="bg-cardbg/92 backdrop-blur-md border border-latte rounded-[24px] sm:rounded-[32px] p-4 sm:p-9 mb-6 sm:mb-8 text-center relative overflow-hidden shadow-sm">
           <div className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-apricotSoft/60 blur-2xl" />
           <div className="pointer-events-none absolute -bottom-20 -right-16 w-56 h-56 rounded-full bg-[#FDE68A]/35 blur-2xl" />
 
           <div className="relative z-10">
             {settings.heroBadge && (
-              <div className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-apricotSoft text-apricot text-xs font-bold mb-3.5 border border-apricot/20">
-                <span>🐾</span> {settings.heroBadge}
+              <div className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1 sm:py-1.5 rounded-full bg-apricotSoft text-apricot text-[11px] sm:text-xs font-bold mb-3 border border-apricot/20 max-w-full">
+                <span>🐾</span> <span className="line-clamp-1">{settings.heroBadge}</span>
               </div>
             )}
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-cocoa tracking-tight">
+            <h1 className="font-display text-xl sm:text-4xl font-bold text-cocoa tracking-tight leading-snug">
               {settings.heroTitle}
             </h1>
             {settings.heroSubtitle && (
-              <p className="text-sm text-cocoaMuted mt-2.5 max-w-xl mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-cocoaMuted mt-2 sm:mt-2.5 max-w-xl mx-auto leading-relaxed">
                 {settings.heroSubtitle}
               </p>
             )}
 
             {/* Search + Sort */}
-            <div className="max-w-2xl mx-auto mt-6 flex flex-col sm:flex-row gap-2.5">
+            <div className="max-w-2xl mx-auto mt-4 sm:mt-6 flex flex-col sm:flex-row gap-2 sm:gap-2.5">
               <div className="relative flex-1">
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={settings.searchPlaceholder}
-                  className="w-full pl-11 pr-9 py-3 text-sm bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot focus:ring-2 focus:ring-apricot/15 transition placeholder:text-cocoaMuted/70"
+                  className="w-full pl-10 sm:pl-11 pr-9 py-2.5 sm:py-3 text-base sm:text-sm bg-cream border border-latte rounded-full focus:outline-none focus:border-apricot focus:ring-2 focus:ring-apricot/15 transition placeholder:text-cocoaMuted/70"
                 />
-                <svg className="w-4 h-4 text-cocoaMuted absolute left-4 top-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
+                <svg className="w-4 h-4 text-cocoaMuted absolute left-3.5 sm:left-4 top-3 sm:top-3.5" fill="none" stroke="currentColor" strokeWidth="2.2" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
                 {search && (
@@ -385,7 +385,7 @@ export default function StorefrontClient({
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as 'default' | 'price-asc' | 'price-desc')}
-                className="px-4 py-3 text-xs font-bold bg-cream border border-latte rounded-full text-cocoa focus:outline-none focus:border-apricot cursor-pointer"
+                className="px-4 py-2.5 sm:py-3 text-xs font-bold bg-cream border border-latte rounded-full text-cocoa focus:outline-none focus:border-apricot cursor-pointer"
               >
                 <option value="default">Sắp xếp: Nổi bật</option>
                 <option value="price-asc">Giá: Thấp đến Cao</option>
@@ -393,14 +393,14 @@ export default function StorefrontClient({
               </select>
             </div>
 
-            {/* Category pills */}
-            <div className="mt-4 flex flex-wrap justify-center items-center gap-2">
+            {/* Category pills (scrollable strip on mobile, centered wrap on desktop) */}
+            <div className="mt-3.5 sm:mt-4 flex sm:flex-wrap items-center justify-start sm:justify-center gap-2 overflow-x-auto sm:overflow-visible no-scrollbar pb-1 -mx-1 px-1">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
                   onClick={() => setCategory(cat)}
-                  className={`pill-btn px-4 py-1.5 text-xs font-bold border ${
+                  className={`pill-btn shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-1.5 text-xs font-bold border ${
                     cat === category
                       ? 'bg-apricot text-white border-apricot shadow-sm'
                       : 'bg-cream text-cocoa border-latte hover:border-apricot hover:text-apricot'
@@ -453,7 +453,7 @@ export default function StorefrontClient({
             Không tìm thấy sản phẩm phù hợp rồi, bạn thử từ khóa khác nha!
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6">
             {filteredProducts.map((p) => {
               const img0 =
                 p.images?.[0] ||
@@ -472,29 +472,29 @@ export default function StorefrontClient({
                       className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     {p.badge && (
-                      <span className="absolute top-3 left-3 bg-apricot text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full shadow-sm">
+                      <span className="absolute top-2 left-2 sm:top-3 sm:left-3 bg-apricot text-white text-[10px] sm:text-[11px] font-extrabold px-2 sm:px-2.5 py-0.5 rounded-full shadow-sm">
                         {p.badge}
                       </span>
                     )}
                     {p.images && p.images.length > 1 && (
-                      <span className="absolute top-3 right-3 bg-cardbg/90 backdrop-blur-xs border border-latte text-cocoa text-[11px] font-bold px-2.5 py-0.5 rounded-full">
-                        📷 {p.images.length} ảnh
+                      <span className="absolute top-2 right-2 sm:top-3 sm:right-3 bg-cardbg/90 backdrop-blur-xs border border-latte text-cocoa text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 rounded-full">
+                        📷 {p.images.length}
                       </span>
                     )}
                   </div>
-                  <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <span className="inline-block text-[10px] font-extrabold uppercase tracking-wider text-cocoaMuted bg-cream border border-latte/80 px-2.5 py-0.5 rounded-full mb-2">
+                      <span className="inline-block text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider text-cocoaMuted bg-cream border border-latte/80 px-2 sm:px-2.5 py-0.5 rounded-full mb-1.5 sm:mb-2">
                         {p.category || 'Đồ xinh'}
                       </span>
-                      <h3 className="font-display font-bold text-base text-cocoa line-clamp-1 group-hover:text-apricot transition">
+                      <h3 className="font-display font-bold text-sm sm:text-base text-cocoa line-clamp-2 sm:line-clamp-1 group-hover:text-apricot transition leading-snug">
                         {p.name}
                       </h3>
-                      <p className="text-xs text-cocoaMuted line-clamp-2 mt-1 leading-relaxed">{p.description}</p>
+                      <p className="hidden sm:line-clamp-2 text-xs text-cocoaMuted mt-1 leading-relaxed">{p.description}</p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-latte/70 flex items-center justify-between">
-                      <span className="font-extrabold text-base text-apricot">{formatVND(p.price)}</span>
-                      <span className="pill-btn px-4 py-1.5 bg-apricotSoft group-hover:bg-apricot group-hover:text-white text-apricot font-bold text-xs transition">
+                    <div className="mt-2.5 sm:mt-4 pt-2.5 sm:pt-3 border-t border-latte/70 flex flex-wrap items-center justify-between gap-1.5">
+                      <span className="font-extrabold text-sm sm:text-base text-apricot">{formatVND(p.price)}</span>
+                      <span className="pill-btn px-2.5 sm:px-4 py-1 sm:py-1.5 bg-apricotSoft group-hover:bg-apricot group-hover:text-white text-apricot font-bold text-[11px] sm:text-xs transition">
                         Đặt mua
                       </span>
                     </div>
@@ -547,11 +547,11 @@ export default function StorefrontClient({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeOrderModal();
           }}
-          className="fixed inset-0 z-50 bg-[#4A3525]/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#4A3525]/50 backdrop-blur-xs flex items-start sm:items-center justify-center p-2 sm:p-5 overflow-y-auto"
         >
-          <div className="bg-cardbg border-2 border-latte rounded-[30px] w-full max-w-4xl overflow-hidden shadow-2xl my-auto">
-            <div className="flex items-center justify-between px-6 py-4 bg-cream border-b border-latte">
-              <span className="font-display font-bold text-base text-cocoa">Thông tin sản phẩm & Đặt đơn</span>
+          <div className="bg-cardbg border-2 border-latte rounded-[24px] sm:rounded-[30px] w-full max-w-4xl max-h-[94dvh] flex flex-col overflow-hidden shadow-2xl my-auto">
+            <div className="sticky top-0 z-10 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-cream border-b border-latte shrink-0">
+              <span className="font-display font-bold text-sm sm:text-base text-cocoa">Thông tin sản phẩm & Đặt đơn</span>
               <button
                 type="button"
                 onClick={closeOrderModal}
@@ -560,7 +560,7 @@ export default function StorefrontClient({
                 ✕
               </button>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-12">
+            <div className="grid grid-cols-1 md:grid-cols-12 overflow-y-auto custom-scroll">
               {/* Left: Gallery & Info */}
               <div className="md:col-span-6 p-5 sm:p-6 bg-cream/65 border-b md:border-b-0 md:border-r border-latte flex flex-col justify-between">
                 <div>
@@ -665,7 +665,7 @@ export default function StorefrontClient({
                           value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                           placeholder="Ví dụ: Nguyễn Minh Anh"
-                          className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                          className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
                         />
                       </div>
                       <div>
@@ -676,7 +676,7 @@ export default function StorefrontClient({
                           value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           placeholder="Ví dụ: 0901 234 567"
-                          className="w-full px-3.5 py-2.5 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                          className="w-full px-3.5 py-2.5 text-base sm:text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
                         />
                       </div>
                       <div>
@@ -688,7 +688,7 @@ export default function StorefrontClient({
                           value={note}
                           onChange={(e) => setNote(e.target.value)}
                           placeholder="Ví dụ: Giao giờ hành chính, gói quà thắt nơ giúp mình nhé..."
-                          className="w-full px-3.5 py-2 text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
+                          className="w-full px-3.5 py-2 text-base sm:text-sm bg-cream border border-latte rounded-2xl focus:outline-none focus:border-apricot"
                         />
                       </div>
                       {orderError && <p className="text-xs font-bold text-rose-500">{orderError}</p>}

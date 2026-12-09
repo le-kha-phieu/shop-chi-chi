@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Nunito, Quicksand } from 'next/font/google';
+import { getSettings } from '@/lib/db';
 import './globals.css';
 
 const nunito = Nunito({
@@ -14,10 +15,20 @@ const quicksand = Quicksand({
   variable: '--font-quicksand',
 });
 
-export const metadata: Metadata = {
-  title: 'Tiệm Nhỏ Chi Chi — Đồ Xinh Chọn Lọc & Đặt Hàng Nhanh',
-  description: 'Cửa hàng đồ gốm, đồ gỗ decor, phụ kiện và nến thơm thủ công ấm áp — đặt đơn siêu nhanh, không cần thanh toán trước.',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  try {
+    const settings = await getSettings();
+    return {
+      title: settings.shopName || 'Tiệm nhỏ Chi Chi',
+      description: 'Tiệm nhỏ Chi Chi — đặt đơn nhanh, không cần thanh toán trước.',
+    };
+  } catch {
+    return {
+      title: 'Tiệm nhỏ Chi Chi',
+      description: 'Tiệm nhỏ Chi Chi — đặt đơn nhanh, không cần thanh toán trước.',
+    };
+  }
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
